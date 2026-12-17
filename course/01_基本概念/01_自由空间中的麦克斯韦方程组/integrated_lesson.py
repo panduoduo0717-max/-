@@ -15,6 +15,7 @@ from point_charge_flux import point_charge_flux
 from potential_gradient import potential_gradient
 from radial_potential import radial_potential
 from gauss_charge import gauss_charge
+from identities_field import identities_field
 from continuity_field import continuity_field
 
 # 根据教材第 1.1 节正文编排；不包括课后习题。
@@ -370,6 +371,9 @@ class IntegratedLesson(Scene):
         slide('双重旋度恒等式：z 分量', ['对 z 分量作相同展开，再加上并减去 ∂²E_z/∂z²。', '三个分量合并得到矢量恒等式（1.1.61）。'], [r'[\nabla\times(\nabla\times\mathbf E)]_z=\partial_x(\partial_zE_x-\partial_xE_z)-\partial_y(\partial_yE_z-\partial_zE_y)',r'=\partial_z(\partial_xE_x+\partial_yE_y+\partial_zE_z)-(\partial_x^2+\partial_y^2+\partial_z^2)E_z',r'\nabla\times(\nabla\times\mathbf E)=\nabla(\nabla\cdot\mathbf E)-\nabla^2\mathbf E\quad(1.1.61)'])
         slide('叉积散度：按直角坐标展开', ['Eₓ、Eᵧ、E_z 与 Hₓ、Hᵧ、H_z 是电场和磁场的直角坐标分量。', '对三个括号分别使用乘积求导法则，再按 E 和 H 分组。'], [r'\nabla\cdot(\mathbf E\times\mathbf H)=\partial_x(E_yH_z-E_zH_y)+\partial_y(E_zH_x-E_xH_z)+\partial_z(E_xH_y-E_yH_x)',r'=H_x(\partial_yE_z-\partial_zE_y)+H_y(\partial_zE_x-\partial_xE_z)+H_z(\partial_xE_y-\partial_yE_x)',r'\quad-E_x(\partial_yH_z-\partial_zH_y)-E_y(\partial_zH_x-\partial_xH_z)-E_z(\partial_xH_y-\partial_yH_x)',r'=\mathbf H\cdot(\nabla\times\mathbf E)-\mathbf E\cdot(\nabla\times\mathbf H)\quad(1.1.62)'])
         slide('梯度的旋度与旋度的散度', ['假定场量具有连续的二阶偏导数。', '展开后，每一对混合偏导相等、符号相反，因此抵消。'], [r'[\nabla\times(\nabla\Phi)]_x=\partial_y\partial_z\Phi-\partial_z\partial_y\Phi=0',r'\nabla\cdot(\nabla\times\mathbf A)=\partial_x(\partial_yA_z-\partial_zA_y)+\partial_y(\partial_zA_x-\partial_xA_z)+\partial_z(\partial_xA_y-\partial_yA_x)=0'])
+        slide('旋度的散度：逐项抵消', ['Aₓ、Aᵧ、A_z 是矢量场 A 的直角坐标分量。', '连续二阶偏导可交换次序；每一对混合偏导的符号相反。'], [r'\nabla\cdot(\nabla\times\mathbf A)=\partial_x\partial_y A_z-\partial_x\partial_z A_y+\partial_y\partial_z A_x-\partial_y\partial_x A_z+\partial_z\partial_x A_y-\partial_z\partial_y A_x',r'= (\partial_x\partial_y-\partial_y\partial_x)A_z+(\partial_y\partial_z-\partial_z\partial_y)A_x+(\partial_z\partial_x-\partial_x\partial_z)A_y=0\quad(1.1.63)'])
+        slide('梯度的旋度：三个分量', ['Φ 是具有连续二阶偏导的标量函数。', '每个分量都是同一混合偏导按两种次序相减。'], [r'[\nabla\times(\nabla\Phi)]_x=(\partial_y\partial_z-\partial_z\partial_y)\Phi=0',r'[\nabla\times(\nabla\Phi)]_y=(\partial_z\partial_x-\partial_x\partial_z)\Phi=0',r'[\nabla\times(\nabla\Phi)]_z=(\partial_x\partial_y-\partial_y\partial_x)\Phi=0',r'\nabla\times(\nabla\Phi)=0\quad(1.1.64)'])
+        identities_field(self)
         slide('例 1.1.7：泊松方程和拉普拉斯方程', ['静电场可由电位表示；代入电场的高斯定律。', 'ρ 是体电荷密度；无电荷区域满足拉普拉斯方程。'], [r'\mathbf E=-\nabla\Phi\quad(1.1.65)',r'\nabla^2\Phi=-\rho/\epsilon_0\quad(1.1.66)',r'\nabla^2\Phi=0\quad(1.1.67)'])
         slide('泊松方程的逐步推导', ['静电条件：磁感应强度不随时间变化，因而电场的旋度为零。', '在可用单值电位表示的区域，电场等于电位梯度的负值。', 'ε₀ 是自由空间介电常数；ρ 是体电荷密度。'], [r'\partial\mathbf B/\partial t=0\quad\Rightarrow\quad\nabla\times\mathbf E=0,\qquad\mathbf E=-\nabla\Phi\quad(1.1.65)',r'\nabla\cdot\mathbf E=\rho/\epsilon_0\quad\Rightarrow\quad-\nabla\cdot(\nabla\Phi)=\rho/\epsilon_0',r'\nabla^2\Phi=-\rho/\epsilon_0\quad(1.1.66),\qquad\rho=0\quad\Rightarrow\quad\nabla^2\Phi=0\quad(1.1.67)'])
         slide('例 1.1.8：静电位的三个方向导数', ['C 是常数；r 是从原点到观察点的距离。', '分别固定另外两个坐标求偏导，负梯度给出电场的三个分量。', 'r̂ 是从原点沿 r 方向的单位矢量；电场大小与距离平方成反比。'], [r'r=\sqrt{x^2+y^2+z^2},\qquad\Phi=C/r',r'E_x=\frac{Cx}{r^3},\qquad E_y=\frac{Cy}{r^3},\qquad E_z=\frac{Cz}{r^3}',r'\mathbf E=\frac{C(x\hat{\mathbf x}+y\hat{\mathbf y}+z\hat{\mathbf z})}{r^3}=\hat{\mathbf r}\frac{C}{r^2}'])
