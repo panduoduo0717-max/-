@@ -4,6 +4,11 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from linked_animations import linked_faraday, linked_gauss, linked_wave
+from figure_frequency import frequency_figure, phase_figure
+from figure_wave_vectors import phase_snapshots, vector_add_subtract, cross_projection
+from figure_flux import divergence_box, boundary_pillbox
+from figure_stokes import stokes_figures
+from figure_divergence_theorem import divergence_theorem
 
 # 根据教材第 1.1 节正文编排；不包括课后习题。
 class IntegratedLesson(Scene):
@@ -97,33 +102,13 @@ class IntegratedLesson(Scene):
         slide('代入波动方程', ['分别对 z 和 t 求二阶偏导，再代入式 1.1.17。', '非零振幅的余弦解要求系数为零，得到色散关系。'], [r'\frac{\partial^2E_x}{\partial z^2}=-k^2E_x,\qquad\frac{\partial^2E_x}{\partial t^2}=-\omega^2E_x',r'(-k^2+\mu_0\epsilon_0\omega^2)E_x=0',r'k^2=\omega^2\mu_0\epsilon_0\qquad(1.1.19)'])
         linked_wave(self)
         slide('固定位置观察：时间周期与频率', ['固定 z = 0，观察电场随时间变化。', 'T 为时间周期，f 为每秒周期数，单位 Hz；ω 为角频率。'], [r'E_x(0,t)=E_0\cos\omega t',r'\omega T=2\pi,\quad f=\frac1T,\quad f=\frac{\omega}{2\pi}\qquad(1.1.20)'])
-        heading=txt('图 1.1-1：固定位置的时间变化',31,BLUE_B).to_edge(UP)
-        ax=Axes(x_range=[0,4*PI,PI],y_range=[-1.3,1.3,1],x_length=9,y_length=3,axis_config={'color':GREY_B},tips=False).shift(DOWN*.4)
-        graph=ax.plot(lambda t:np.cos(t),x_range=[0,4*PI],color=BLUE_B)
-        dot=Dot(ax.c2p(0,1),color=YELLOW)
-        trail=TracedPath(dot.get_center,stroke_color=YELLOW,stroke_width=3)
-        tt=ValueTracker(0)
-        dot.add_updater(lambda d:d.move_to(ax.c2p(tt.get_value(),np.cos(tt.get_value()))))
-        cap=txt('横轴：ωt；纵轴：Eₓ / E₀；每经过 2π 重复一次',24).to_edge(DOWN)
-        self.play(FadeIn(heading),Create(ax),FadeIn(dot),FadeIn(cap)); self.add(trail); self.play(tt.animate.set_value(4*PI),run_time=8,rate_func=linear); self.wait(2); dot.clear_updaters(); self.play(*[FadeOut(m) for m in [heading,ax,dot,trail,cap]])
-        heading=txt('图 1.1-2：不同频率的时间变化',31,BLUE_B).to_edge(UP)
-        aa=Axes(x_range=[0,1,.25],y_range=[-1.3,1.3,1],x_length=9,y_length=3,axis_config={'color':GREY_B},tips=False).shift(DOWN*.35)
-        curves=VGroup(*[aa.plot(lambda x,n=n:np.cos(2*PI*n*x),x_range=[0,1],color=c) for n,c in [(1,BLUE_B),(2,YELLOW),(3,GREEN_B)]])
-        legend=txt('1 秒内分别变化 1、2、3 个周期',25).to_edge(DOWN)
-        self.play(FadeIn(heading),Create(aa),FadeIn(legend)); self.play(LaggedStart(*[Create(c) for c in curves],lag_ratio=.6),run_time=5); self.wait(4); self.play(*[FadeOut(m) for m in [heading,aa,curves,legend]])
+        phase_figure(self)
+        frequency_figure(self)
         slide('1.1.1 空间频率 k', ['固定 t = 0，考察电场随 z 的变化；λ 是波长。', '相位每增加 2π，波形在空间中重复一次。'], [r'E_x(z,0)=E_0\cos kz',r'k\lambda=2\pi,\qquad k=\frac{2\pi}{\lambda}\qquad(1.1.21)'])
 
-        heading=txt('图 1.1-3：固定时刻的空间分布',31,BLUE_B).to_edge(UP)
-        ax=Axes(x_range=[0,4*PI,PI],y_range=[-1.3,1.3,1],x_length=9,y_length=3,axis_config={'color':GREY_B},tips=False).shift(DOWN*.4)
-        curve=ax.plot(lambda z:np.cos(z),x_range=[0,4*PI],color=BLUE_B)
-        labels=txt('横轴：kz；纵轴：Eₓ / E₀；相邻波峰的距离是一个波长',23).to_edge(DOWN)
-        self.play(FadeIn(heading),Create(ax),FadeIn(labels)); self.play(Create(curve),run_time=5); self.wait(4); self.play(*[FadeOut(m) for m in [heading,ax,curve,labels]])
+        phase_figure(self, spatial=True)
         slide('空间频率的参考单位', ['K₀ 对应每米空间距离内变化一个周期。', 'k = 2K₀ 与 k = 3K₀ 分别对应每米两个和三个周期。'], [r'K_0=2\pi\,\mathrm{m}^{-1}\qquad(1.1.22)',r'k=K_0:\ \lambda=1\,\mathrm{m},\qquad k=2K_0:\ \lambda=0.5\,\mathrm{m}'])
-        heading=txt('图 1.1-4：不同空间频率',31,BLUE_B).to_edge(UP)
-        ax=Axes(x_range=[0,1,.25],y_range=[-1.3,1.3,1],x_length=9,y_length=3,axis_config={'color':GREY_B},tips=False).shift(DOWN*.35)
-        waves=VGroup(*[ax.plot(lambda z,n=n:np.cos(2*PI*n*z),x_range=[0,1],color=c) for n,c in [(1,BLUE_B),(2,YELLOW),(3,GREEN_B)]])
-        labels=txt('蓝：K₀　黄：2K₀　绿：3K₀；横轴为距离 z（m）',23).to_edge(DOWN)
-        self.play(FadeIn(heading),Create(ax),FadeIn(labels)); self.play(LaggedStart(*[Create(w) for w in waves],lag_ratio=.6),run_time=5); self.wait(4); self.play(*[FadeOut(m) for m in [heading,ax,waves,labels]])
+        frequency_figure(self, spatial=True)
         slide('自由空间中的频率换算', ['令空间频率 k = A K₀，A 表示以 K₀ 为单位的数值。', 'c 为自由空间光速；ħ 为约化普朗克常数。'], [r'\lambda=\frac{1}{A}\,\mathrm m,\qquad f=3\times10^8 A\,\mathrm{Hz}',r'\hbar\omega\approx1.24\times10^{-6}A\,\mathrm{eV}'])
         slide('例 1.1.1：常用设备的工作频率', ['调幅收音机：535～1605 kHz；短波收音机：3～30 MHz。', '调频收音机：88～108 MHz；微波炉：2.45 GHz。', '这些设备频率来自书中的示例，空间频率可由自由空间色散关系换算。'], [r'\frac{k}{K_0}=\frac{f}{3\times10^8\,\mathrm{Hz}},\qquad K_0=2\pi\,\mathrm m^{-1}',r'2.45\,\mathrm{GHz}\quad\longrightarrow\quad k\approx8.17K_0'])
         slide('例 1.1.1：导航、电视与卫星', ['机场导航：108～112 MHz。', '电视 2～4 频道：54～72 MHz；5～6 频道：76～88 MHz。', '电视 7～13 频道：174～216 MHz；14～83 频道：470～890 MHz。', '卫星下行：3.70～4.20 GHz；上行：5.925～6.425 GHz。'], [])
@@ -153,47 +138,19 @@ class IntegratedLesson(Scene):
         cursor.clear_updaters(); self.play(*[FadeOut(m) for m in list(self.mobjects)])
         slide('波谱各量的换算过程', ['A 是 k/K₀ 的数值；K₀ 是每米一个空间周期对应的波数。', 'c 为光速，h 为普朗克常数，ℏ = h/(2π)，eV 是能量单位。', '频率增加时，波长按反比减小，光子能量按正比增加。'], [r'k=AK_0=2\pi A\,\mathrm{m}^{-1},\quad k=2\pi/\lambda\quad\Rightarrow\quad\lambda=1/A\,\mathrm m',r'f=c/\lambda\simeq3\times10^8A\,\mathrm{Hz}',r'\hbar\omega=hf\simeq1.24\times10^{-6}A\,\mathrm{eV}'])
         slide('相速和相位时延', ['跟踪同一相位：令 kz − ωt 为常数。', '对时间求导，得到相速；自由空间中相速等于光速 c。'], [r'kz-\omega t=\mathrm{constant}\quad\Rightarrow\quad k\frac{dz}{dt}-\omega=0',r'v_p=\frac{dz}{dt}=\frac{\omega}{k}\qquad(1.1.23)',r'c=\frac{1}{\sqrt{\mu_0\epsilon_0}}'])
-        heading=txt('图 1.1-6：不同时刻的空间波形',31,BLUE_B).to_edge(UP)
-        ax=Axes(x_range=[0,4*PI,PI],y_range=[-1.3,1.3,1],x_length=9,y_length=3,axis_config={'color':GREY_B},tips=False).shift(DOWN*.3)
-        phase=ValueTracker(0)
-        curve=always_redraw(lambda:ax.plot(lambda z:np.cos(z-phase.get_value()),x_range=[0,4*PI],color=BLUE_B))
-        marker=always_redraw(lambda:Dot(ax.c2p(phase.get_value(),1),color=YELLOW))
-        caption=txt('固定相位的波峰向 +z 移动；ωt 从 0 增加到 π',23).to_edge(DOWN)
-        self.play(FadeIn(heading),Create(ax),Create(curve),FadeIn(marker),FadeIn(caption)); self.play(phase.animate.set_value(PI),run_time=6,rate_func=linear); self.wait(3); self.play(*[FadeOut(m) for m in [heading,ax,curve,marker,caption]])
+        phase_snapshots(self)
         slide('相位时延', ['Λₚ 表示波传播单位距离所需的时间。', '自由空间中传播 1 m 约需 3.33 ns。'], [r'\Lambda_p=\frac{k}{\omega}=\sqrt{\mu_0\epsilon_0}\qquad(1.1.24)',r'\Lambda_p=\frac{1}{c}\approx3.33\times10^{-9}\,\mathrm{s/m}'])
 
         slide('1.1.2 矢量分析与边界条件', ['矢量既有大小也有方向；单位矢量长度为 1。', '相加使用平行四边形法则，相减等于加上反向矢量。'], [r'\mathbf A=\hat{\mathbf a}A,\qquad \mathbf A-\mathbf B=\mathbf A+(-\mathbf B)'])
-        def vector_figure(title, kind):
-            head=txt(title,30,BLUE_B).to_edge(UP)
-            origin=LEFT*3+DOWN*1.2
-            if kind=='sum':
-                a=RIGHT*3; b=UP*2+RIGHT*.8
-                things=VGroup(Arrow(origin,origin+a,buff=0,color=BLUE),Arrow(origin,origin+b,buff=0,color=YELLOW),DashedLine(origin+a,origin+a+b),DashedLine(origin+b,origin+a+b),Arrow(origin,origin+a+b,buff=0,color=GREEN))
-                note='蓝色 A、黄色 B；绿色对角线为 A + B'
-            elif kind=='cross':
-                things=VGroup(Arrow(origin,origin+RIGHT*3,buff=0,color=BLUE),Arrow(origin,origin+RIGHT+UP*2,buff=0,color=YELLOW),Circle(radius=.22,color=GREEN).move_to(origin),Dot(origin,color=GREEN))
-                note='绿色圆点表示叉积垂直屏幕向外，方向符合右手定则'
-            else:
-                things=VGroup(Arrow(origin,origin+RIGHT*3,buff=0,color=GREY),Arrow(origin,origin+UP*2.6,buff=0,color=GREY),Arrow(origin,origin+LEFT*1.2+DOWN*.8,buff=0,color=GREY),Arrow(origin,origin+RIGHT*2+UP*1.7,buff=0,color=YELLOW),DashedLine(origin+RIGHT*2,origin+RIGHT*2+UP*1.7),DashedLine(origin+UP*1.7,origin+RIGHT*2+UP*1.7))
-                note='矢量沿三个互相垂直的坐标方向分解'
-            label=txt(note,23).to_edge(DOWN)
-            self.play(FadeIn(head),FadeIn(label)); self.play(LaggedStart(*[Create(x) for x in things],lag_ratio=.2),run_time=4); self.wait(4); self.play(FadeOut(head),FadeOut(label),FadeOut(things))
-        vector_figure('图 1.1-7：矢量的加法和减法','sum')
-        slide('矢量的减法', ['将 B 反向得到 −B，再按矢量加法规则与 A 相加。', '同起点时，B 的终点指向 A 的终点的箭头表示 A − B。'], [r'\mathbf A-\mathbf B=\mathbf A+(-\mathbf B)'])
-        head=txt('图 1.1-7：矢量减法',30,BLUE_B).to_edge(UP)
-        o=LEFT*3+DOWN*1.2; a=RIGHT*3; b=RIGHT*.8+UP*2
-        va=Arrow(o,o+a,buff=0,color=BLUE); vb=Arrow(o,o+b,buff=0,color=YELLOW)
-        diff=Arrow(o+b,o+a,buff=0,color=GREEN)
-        explanation=txt('绿色箭头从 B 的终点指向 A 的终点，表示 A − B',23).to_edge(DOWN)
-        self.play(FadeIn(head),GrowArrow(va),GrowArrow(vb),FadeIn(explanation)); self.play(GrowArrow(diff)); self.wait(5)
-        self.play(*[FadeOut(m) for m in [head,va,vb,diff,explanation]])
+        vector_add_subtract(self)
         slide('标积、叉积及分量', ['θ 是 A 与 B 之间的夹角；标积是标量。', '叉积的大小等于平行四边形的面积。'], [r'\mathbf A\cdot\mathbf B=AB\cos\theta,\qquad |\mathbf A\times\mathbf B|=AB\sin\theta',r'\mathbf A=\hat{\mathbf x}A_x+\hat{\mathbf y}A_y+\hat{\mathbf z}A_z',r'\mathbf A\cdot\mathbf B=A_xB_x+A_yB_y+A_zB_z'])
-        vector_figure('图 1.1-8：矢量叉积','cross')
-        vector_figure('图 1.1-9：直角坐标系中的投影','axes')
+        cross_projection(self)
         slide('三重积恒等式', ['将叉积写成分量并展开，可得到下面两个恒等式。', '圆点是标积，叉号是叉积；运算顺序不可随意更换。'], [r'\mathbf C\cdot(\mathbf A\times\mathbf B)=\mathbf A\cdot(\mathbf B\times\mathbf C)=\mathbf B\cdot(\mathbf C\times\mathbf A)\quad(1.1.25)',r'\mathbf C\times(\mathbf A\times\mathbf B)=\mathbf A(\mathbf C\cdot\mathbf B)-(\mathbf C\cdot\mathbf A)\mathbf B\quad(1.1.26)'])
         slide('标量三重积：行列式与循环置换', ['A、B、C 均为矢量；下标 x、y、z 表示直角坐标分量。', '标量三重积等于三个矢量张成的有向体积；循环置换保持符号。'], [r'\mathbf C\cdot(\mathbf A\times\mathbf B)=\begin{vmatrix}C_x&C_y&C_z\\A_x&A_y&A_z\\B_x&B_y&B_z\end{vmatrix}',r'\mathbf C\cdot(\mathbf A\times\mathbf B)=\mathbf A\cdot(\mathbf B\times\mathbf C)=\mathbf B\cdot(\mathbf C\times\mathbf A)\quad(1.1.25)'])
+        slide('标量三重积：按分量逐项展开', ['Aᵢ、Bᵢ、Cᵢ 是三个矢量在直角坐标轴上的分量。', '依次取叉积的 x、y、z 分量，再与 C 的对应分量相乘。', '重新组合相同乘积可看出循环置换不改变结果。'], [r'\mathbf A\times\mathbf B=\hat{\mathbf x}(A_yB_z-A_zB_y)+\hat{\mathbf y}(A_zB_x-A_xB_z)+\hat{\mathbf z}(A_xB_y-A_yB_x)',r'\mathbf C\cdot(\mathbf A\times\mathbf B)=C_x(A_yB_z-A_zB_y)+C_y(A_zB_x-A_xB_z)+C_z(A_xB_y-A_yB_x)',r'=\mathbf A\cdot(\mathbf B\times\mathbf C)=\mathbf B\cdot(\mathbf C\times\mathbf A)\quad(1.1.25)'])
         slide('矢量三重积：逐分量推导', ['i、j、k、l、m 为坐标指标；重复指标从 1 到 3 求和。', 'δᵢⱼ 是克罗内克符号，εᵢⱼₖ 是列维-奇维塔符号。'], [r'[\mathbf C\times(\mathbf A\times\mathbf B)]_i=\epsilon_{ijk}C_j\epsilon_{klm}A_lB_m',r'\epsilon_{ijk}\epsilon_{klm}=\delta_{il}\delta_{jm}-\delta_{im}\delta_{jl}',r'=A_i(C_jB_j)-B_i(C_jA_j)',r'\mathbf C\times(\mathbf A\times\mathbf B)=\mathbf A(\mathbf C\cdot\mathbf B)-(\mathbf C\cdot\mathbf A)\mathbf B\quad(1.1.26)'])
         slide('标量的梯度与电位', ['Φ 是标量电位；梯度指向标量增加最快的方向。', '静电场指向电位降低的方向，负号表示方向相反。'], [r'\nabla\Phi=\hat{\mathbf x}\frac{\partial\Phi}{\partial x}+\hat{\mathbf y}\frac{\partial\Phi}{\partial y}+\hat{\mathbf z}\frac{\partial\Phi}{\partial z}\quad(1.1.27)',r'\mathbf E=-\nabla\Phi\qquad(1.1.28)'])
+        slide('梯度与电场分量', ['Φ 是随位置变化的电位，单位 V；x、y、z 为位置坐标。', '∂Φ/∂x 是固定 y、z 时电位沿 x 方向的变化率。', '电场各分量是相应方向电位变化率的负值，单位 V/m。'], [r'd\Phi=\frac{\partial\Phi}{\partial x}dx+\frac{\partial\Phi}{\partial y}dy+\frac{\partial\Phi}{\partial z}dz',r'\nabla\Phi=\hat{\mathbf x}\frac{\partial\Phi}{\partial x}+\hat{\mathbf y}\frac{\partial\Phi}{\partial y}+\hat{\mathbf z}\frac{\partial\Phi}{\partial z}\quad(1.1.27)',r'\mathbf E=-\nabla\Phi\quad(1.1.28),\qquad E_x=-\frac{\partial\Phi}{\partial x},\ E_y=-\frac{\partial\Phi}{\partial y},\ E_z=-\frac{\partial\Phi}{\partial z}'])
         slide('矢量场的散度', ['Dₓ、Dᵧ、D_z 是电位移在三个方向的分量。', '微小体积各面流出通量之和除以体积，取极限得到散度。'], [r'\nabla\cdot\mathbf D=\frac{\partial D_x}{\partial x}+\frac{\partial D_y}{\partial y}+\frac{\partial D_z}{\partial z}\quad(1.1.29)'])
         def flux_figure(title, boundary=False):
             h=txt(title,30,BLUE_B).to_edge(UP)
@@ -232,14 +189,14 @@ class IntegratedLesson(Scene):
                 note=txt('相对两个面的外法向相反；各对面通量之差相加',23).to_edge(DOWN)
                 self.play(FadeIn(h),Create(ax),Create(ay),Create(az),Create(box),FadeIn(labs),FadeIn(note)); self.play(LaggedStart(*[GrowArrow(a) for a in arrows],lag_ratio=.3)); self.wait(5)
             self.play(*[FadeOut(m) for m in list(self.mobjects)])
-        flux_figure('图 1.1-10：微分体积与表面通量')
+        divergence_box(self)
         slide('由微元得到散度', ['Δx、Δy、Δz 是微元边长；各对相反面的通量相减。', '将通量和除以 ΔV = ΔxΔyΔz，再令各边长趋于零。'], [r'\nabla\cdot\mathbf D=\lim_{\Delta V\to0}\frac{\Delta y\Delta z\,\Delta D_x+\Delta z\Delta x\,\Delta D_y+\Delta x\Delta y\,\Delta D_z}{\Delta x\Delta y\Delta z}\quad(1.1.30)'])
         slide('散度的通量定义', ['ΔS 是包围 ΔV 的闭合表面；dS 的方向向外。', '净流出通量与体积之比的极限就是散度。'], [r'\nabla\cdot\mathbf D=\lim_{\Delta V\to0}\frac{\iint_{\Delta S}d\mathbf S\cdot\mathbf D}{\Delta V}\quad(1.1.31)'])
-        flux_figure('图 1.1-11：跨越边界的小扁盒',True)
+        boundary_pillbox(self)
         slide('法向跳变：扁盒极限', ['令扁盒的高度 Δz 趋于零，保留界面两侧的法向通量。', 'z₀ 为界面位置；上、下两面的横向坐标均为 x₀、y₀。'], [r'\nabla\cdot\mathbf D=\lim_{\Delta z\to0}\frac{D_z(x_0,y_0,z_0+\Delta z/2)-D_z(x_0,y_0,z_0-\Delta z/2)}{\Delta z}\quad(1.1.32)'])
         slide('电位移的法向边界条件', ['区域 1 在界面上方，区域 2 在下方，法向单位矢量由 2 指向 1。', '扁盒高度趋零；有限体电荷贡献消失，表面电荷可保留。', 'ρₛ 是表面电荷密度，单位 C/m²。'], [r'\lim_{\Delta z\to0}(D_{1z}-D_{2z})=\lim_{\Delta z\to0}\rho\Delta z\quad(1.1.33)',r'D_{1z}-D_{2z}=\rho_s\quad(1.1.34),\qquad\hat{\mathbf s}\cdot(\mathbf D_1-\mathbf D_2)=\rho_s\quad(1.1.35)'])
         slide('没有面电荷与磁荷时', ['无表面电荷时，D 的法向分量连续。', '磁场无磁荷，因此 B 的法向分量连续。'], [r'D_{1z}-D_{2z}=0\quad(1.1.36),\quad\hat{\mathbf s}\cdot(\mathbf D_1-\mathbf D_2)=0\quad(1.1.37)',r'B_{1z}-B_{2z}=0\quad(1.1.38),\quad\hat{\mathbf s}\cdot(\mathbf B_1-\mathbf B_2)=0\quad(1.1.39)'])
-        flux_figure('图 1.1-12：散度定理与相邻体元')
+        divergence_theorem(self)
         slide('散度定理与电荷', ['把体积 V 划分为微元；相邻微元的公共面通量相互抵消。', 'S 是 V 的闭合边界；只剩外表面的通量。'], [r'\iiint_V dV\,\nabla\cdot\mathbf D=\iint_S d\mathbf S\cdot\mathbf D\quad(1.1.40)',r'\iint_S d\mathbf S\cdot\mathbf D=\iiint_V\rho\,dV=q\quad(1.1.41)'])
         slide('旋度：局部环流', ['旋度是矢量；沿某法向的分量等于单位面积环流的极限。', '表面矢量指向外法线，方向与环流按右手定则对应。'], [r'\nabla\times\mathbf H=(\hat{\mathbf x}\partial_x+\hat{\mathbf y}\partial_y+\hat{\mathbf z}\partial_z)\times\mathbf H\quad(1.1.42)'])
         slide('旋度的微元展开', ['ΔHₓ 表示正、负 x 面上的 H 矢量之差；其余两项同理。', '每一项都是面积乘法向量与磁场之叉积，再除以微元体积。'], [r'\Delta\mathbf H_x=\mathbf H(x_0+\Delta x/2,y_0,z_0)-\mathbf H(x_0-\Delta x/2,y_0,z_0)',r'\nabla\times\mathbf H=\lim_{\Delta V\to0}\frac{\Delta y\Delta z\,\hat{\mathbf x}\times\Delta\mathbf H_x+\Delta z\Delta x\,\hat{\mathbf y}\times\Delta\mathbf H_y+\Delta x\Delta y\,\hat{\mathbf z}\times\Delta\mathbf H_z}{\Delta V}\quad(1.1.43)'])
@@ -251,24 +208,7 @@ class IntegratedLesson(Scene):
         slide('直角坐标中的旋度', ['每个分量都由另外两个方向上的偏导数组成。', '例如 z 分量由小矩形沿边界的环流除以面积得到。'], [r'\nabla\times\mathbf H=\hat{\mathbf x}(\partial_yH_z-\partial_zH_y)+\hat{\mathbf y}(\partial_zH_x-\partial_xH_z)+\hat{\mathbf z}(\partial_xH_y-\partial_yH_x)\quad(1.1.54)'])
         slide('由六个面得到三个旋度分量', ['ΔᵢHⱼ 是 H 的 j 分量在 i 方向正、负两面之差。', '每个分量包含两组相反面上的四项；合计对应六个面。'], [r'\begin{aligned}\nabla\times\mathbf H=\lim_{\Delta V\to0}\frac{1}{\Delta V}\Big[&\hat{\mathbf x}(\Delta x\Delta z\,\Delta_yH_z-\Delta x\Delta y\,\Delta_zH_y)\\ &+\hat{\mathbf y}(\Delta x\Delta y\,\Delta_zH_x-\Delta y\Delta z\,\Delta_xH_z)\\ &+\hat{\mathbf z}(\Delta y\Delta z\,\Delta_xH_y-\Delta x\Delta z\,\Delta_yH_x)\Big]\quad(1.1.55)\end{aligned}'])
         slide('从面差到旋度的 z 分量', ['先取式（1.1.55）沿 z 方向的分量，再用 ΔV = ΔxΔyΔz 约去边长。', 'Hᵧ 在 x 方向的变化与 Hₓ 在 y 方向的变化方向相反。'], [r'(\nabla\times\mathbf H)_z=\lim_{\Delta x,\Delta y\to0}\left(\frac{\Delta_x H_y}{\Delta x}-\frac{\Delta_y H_x}{\Delta y}\right)',r'(\nabla\times\mathbf H)_z=\frac{\partial H_y}{\partial x}-\frac{\partial H_x}{\partial y}'])
-        def stokes_figures():
-            h=txt('图 1.1-13：旋度的 z 分量与边界环流',30,BLUE_B).to_edge(UP)
-            surface=Polygon(LEFT*2+DOWN,RIGHT*2+DOWN,RIGHT*2.8+UP,LEFT*1.2+UP,fill_color=BLUE,fill_opacity=.15,color=BLUE_B)
-            pts=[LEFT*2+DOWN,RIGHT*2+DOWN,RIGHT*2.8+UP,LEFT*1.2+UP]
-            edges=VGroup(*[Arrow(pts[i],pts[(i+1)%4],buff=0,color=YELLOW,stroke_width=4) for i in range(4)])
-            normal=Arrow(ORIGIN,UP*1.8,buff=0,color=GREEN).shift(RIGHT*.3)
-            note=txt('边界方向与法向由右手定则对应；环流除以面积',23).to_edge(DOWN)
-            self.play(FadeIn(h),FadeIn(surface),FadeIn(note)); self.play(LaggedStart(*[GrowArrow(e) for e in edges],lag_ratio=.2),GrowArrow(normal),run_time=4); self.wait(4)
-            self.play(*[FadeOut(m) for m in list(self.mobjects)])
-            h=txt('图 1.1-14：相邻面元的公共边抵消',30,BLUE_B).to_edge(UP)
-            tiles=VGroup(*[Square(side_length=1.1,color=BLUE_B).move_to([x,y,0]) for x in [-1.65,-.55,.55,1.65] for y in [-.55,.55]])
-            a=Arrow([-.12,-.4,0],[-.12,.4,0],buff=0,color=YELLOW)
-            b=Arrow([.12,.4,0],[.12,-.4,0],buff=0,color=GREEN)
-            perimeter=Rectangle(width=4.4,height=2.2,color=YELLOW,stroke_width=5)
-            note=txt('每条内部公共边的两个环流方向相反；外边界保留',23).to_edge(DOWN)
-            self.play(FadeIn(h),Create(tiles),FadeIn(note)); self.play(GrowArrow(a),GrowArrow(b)); self.wait(2); self.play(FadeOut(a),FadeOut(b),Create(perimeter)); self.wait(4)
-            self.play(*[FadeOut(m) for m in list(self.mobjects)])
-        stokes_figures()
+        stokes_figures(self)
         slide('斯托克斯定理', ['将开放曲面 S 分成许多小面元，各公共边的环流抵消。', 'C 是 S 的边界；其方向与面积法向符合右手定则。'], [r'\iint_S d\mathbf S\cdot(\nabla\times\mathbf H)=\oint_C d\mathbf l\cdot\mathbf H\quad(1.1.56)'])
         slide('法拉第定律的积分形式', ['对法拉第定律在由 C 围成的开放曲面 A 上积分。', '按斯托克斯定理，左侧化为沿边界 C 的电场环流。', '印刷式右侧写为 ∇×B；与法拉第定律及量纲不符，应使用 B。'], [r'\oint_C d\mathbf l\cdot\mathbf E=-\frac{\partial}{\partial t}\iint_A d\mathbf S\cdot(\nabla\times\mathbf B)\quad(1.1.57)',r'\oint_C d\mathbf l\cdot\mathbf E=-\frac{\partial}{\partial t}\iint_A d\mathbf S\cdot\mathbf B'])
         slide('电动势与楞次定律', ['Fₑₘ 是电场沿闭合回路 C 的线积分；Ψ 是磁通。', '负号表示感应电动势的作用阻碍磁通的变化。'], [r'F_{em}=\oint_C d\mathbf l\cdot\mathbf E=-\frac{d\Psi}{dt}\quad(1.1.58)'])
