@@ -50,15 +50,23 @@ def stokes_figures(scene):
     scene.play(FadeIn(title),Create(tiles),FadeIn(explanation))
     scene.play(GrowArrow(a),GrowArrow(b),run_time=2); scene.wait(2)
     scene.play(FadeOut(a),FadeOut(b),Create(boundary),Write(eq1),run_time=3)
-    # 将平面网格连续弯曲；相邻面元始终共用同一条边。
+    # 先在三维空间构造 z=h(x,y)，再作斜投影；共边上的点采用同一映射。
     def bend(point):
         x,y,z=point
-        u=(x+2.0)/2.3
-        return np.array([x+0.12*y, y+0.30*(1-u*u)+0.14*np.sin(2*x), z])
-    curved_note=text('曲面弯曲后，共边仍然相消',22).move_to(explanation)
+        u=x+2.0
+        height=.32*(u/2.3)**2+.24*y*y
+        return np.array([-2.0+.91*u+.22*y, -.1+.48*y+.72*height-.16*u, 0])
+    curved_note=text('三维曲面的投影：共边仍相消',21).move_to(explanation)
     scene.play(tiles.animate.apply_function(bend),boundary.animate.apply_function(bend),
                Transform(explanation,curved_note),run_time=3)
-    scene.play(Write(eq2)); scene.wait(5); clear()
+    # 在曲面中央，参数曲面的正法向为 +z；边界按右手规则逆时针定向。
+    normal_origin=bend(np.array([-2.,0.,0.]))
+    normal_arrow=Arrow(normal_origin,normal_origin+UP*.65,buff=0,color=GREEN,stroke_width=4)
+    normal_label=MathTex(r'd\mathbf S',font_size=24,color=GREEN).next_to(normal_arrow,UP,buff=.05)
+    boundary_arrow=Arrow(bend(np.array([-3.4,-1.15,0.])),bend(np.array([-2.9,-1.15,0.])),buff=0,color=YELLOW,stroke_width=5)
+    direction=text('面法向与边界方向遵循右手定则',20).move_to([3,-.55,0])
+    scene.play(GrowArrow(normal_arrow),FadeIn(normal_label),GrowArrow(boundary_arrow),FadeIn(direction),Write(eq2))
+    scene.wait(5); clear()
 
 
 class StokesFigures(Scene):
