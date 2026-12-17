@@ -307,7 +307,7 @@ class IntegratedLesson(Scene):
             radial=always_redraw(lambda:Line(o,base(),color=BLUE_B)); vertical=always_redraw(lambda:DashedLine(base(),point(),color=GREY_B)); dot=always_redraw(lambda:Dot(point(),color=YELLOW))
             ray=always_redraw(lambda:Arrow(o,point(),buff=0,color=YELLOW))
             note=txt('r：到原点的距离；θ：与 z 轴夹角；φ：绕 z 轴的方位角' if spherical else 'ρ：到 z 轴的距离；φ：方位角；z：高度',23).to_edge(DOWN)
-            rlabel=MathTex(r'r' if spherical else r'\rho',color=YELLOW if spherical else BLUE_B).shift(RIGHT*2+UP*.8)
+            rlabel=always_redraw(lambda: MathTex(r'r' if spherical else r'\rho',font_size=27,color=YELLOW if spherical else BLUE_B).move_to((o+(point() if spherical else base()))/2+LEFT*.2+UP*.13))
             self.play(FadeIn(h),Create(axes),FadeIn(labs),FadeIn(note),Create(radial),Create(vertical),FadeIn(dot),FadeIn(rlabel))
             if spherical:self.play(GrowArrow(ray))
             self.play(phi.animate.set_value(1.1),run_time=4,rate_func=linear)
