@@ -13,6 +13,7 @@ from coordinate_elements import coordinate_elements
 from spectrum_scales import spectrum_scales
 from point_charge_flux import point_charge_flux
 from potential_gradient import potential_gradient
+from radial_potential import radial_potential
 from continuity_field import continuity_field
 
 # 根据教材第 1.1 节正文编排；不包括课后习题。
@@ -240,7 +241,7 @@ class IntegratedLesson(Scene):
         stokes_figures(self)
         slide('从局部环流到曲面环流', ['对每个足够小的面元，环流除以面积趋于旋度的法向分量。', '相邻面元的公共边沿相反方向经过，积分互相抵消。', 'C 是曲面外边界，其方向与法向满足右手定则。'], [r'(\nabla\times\mathbf H)\cdot\hat{\mathbf n}\simeq\frac{1}{\Delta S_i}\oint_{C_i}\mathbf H\cdot d\mathbf l',r'\sum_i(\nabla\times\mathbf H)_i\cdot\hat{\mathbf n}_i\,\Delta S_i\simeq\sum_i\oint_{C_i}\mathbf H\cdot d\mathbf l',r'\iint_S(\nabla\times\mathbf H)\cdot d\mathbf S=\oint_C\mathbf H\cdot d\mathbf l\quad(1.1.56)'])
         slide('斯托克斯定理', ['将开放曲面 S 分成许多小面元，各公共边的环流抵消。', 'C 是 S 的边界；其方向与面积法向符合右手定则。'], [r'\iint_S d\mathbf S\cdot(\nabla\times\mathbf H)=\oint_C d\mathbf l\cdot\mathbf H\quad(1.1.56)'])
-        slide('法拉第定律的积分形式', ['对法拉第定律在由 C 围成的开放曲面 A 上积分。', '按斯托克斯定理，左侧化为沿边界 C 的电场环流。', '印刷式右侧写为 ∇×B；与法拉第定律及量纲不符，应使用 B。'], [r'\oint_C d\mathbf l\cdot\mathbf E=-\frac{\partial}{\partial t}\iint_A d\mathbf S\cdot(\nabla\times\mathbf B)\quad(1.1.57)',r'\oint_C d\mathbf l\cdot\mathbf E=-\frac{\partial}{\partial t}\iint_A d\mathbf S\cdot\mathbf B'])
+        slide('例 1.1.4：法拉第定律的积分形式', ['对法拉第定律在由 C 围成的开放曲面 A 上积分。', '按斯托克斯定理，左侧化为沿边界 C 的电场环流。', '印刷式右侧写为 ∇×B；与法拉第定律及量纲不符，应使用 B。'], [r'\oint_C d\mathbf l\cdot\mathbf E=-\frac{\partial}{\partial t}\iint_A d\mathbf S\cdot(\nabla\times\mathbf B)\quad(1.1.57)',r'\oint_C d\mathbf l\cdot\mathbf E=-\frac{\partial}{\partial t}\iint_A d\mathbf S\cdot\mathbf B'])
         slide('电动势与楞次定律', ['Fₑₘ 是电场沿闭合回路 C 的线积分；Ψ 是磁通。', '负号表示感应电动势的作用阻碍磁通的变化。'], [r'F_{em}=\oint_C d\mathbf l\cdot\mathbf E=-\frac{d\Psi}{dt}\quad(1.1.58)'])
         linked_faraday(self)
         slide('磁通的定义', ['印刷式的被积量写为 ∇×B；磁通应由 B 穿过曲面求得。', 'A 是回路 C 围成的曲面，dS 是有向面积元。'], [r'\Psi=\iint_A d\mathbf S\cdot(\nabla\times\mathbf B)\quad(1.1.59)',r'\Psi=\iint_A\mathbf B\cdot d\mathbf S'])
@@ -367,10 +368,11 @@ class IntegratedLesson(Scene):
         slide('双重旋度恒等式：z 分量', ['对 z 分量作相同展开，再加上并减去 ∂²E_z/∂z²。', '三个分量合并得到矢量恒等式（1.1.61）。'], [r'[\nabla\times(\nabla\times\mathbf E)]_z=\partial_x(\partial_zE_x-\partial_xE_z)-\partial_y(\partial_yE_z-\partial_zE_y)',r'=\partial_z(\partial_xE_x+\partial_yE_y+\partial_zE_z)-(\partial_x^2+\partial_y^2+\partial_z^2)E_z',r'\nabla\times(\nabla\times\mathbf E)=\nabla(\nabla\cdot\mathbf E)-\nabla^2\mathbf E\quad(1.1.61)'])
         slide('叉积散度：按直角坐标展开', ['Eₓ、Eᵧ、E_z 与 Hₓ、Hᵧ、H_z 是电场和磁场的直角坐标分量。', '对三个括号分别使用乘积求导法则，再按 E 和 H 分组。'], [r'\nabla\cdot(\mathbf E\times\mathbf H)=\partial_x(E_yH_z-E_zH_y)+\partial_y(E_zH_x-E_xH_z)+\partial_z(E_xH_y-E_yH_x)',r'=H_x(\partial_yE_z-\partial_zE_y)+H_y(\partial_zE_x-\partial_xE_z)+H_z(\partial_xE_y-\partial_yE_x)',r'\quad-E_x(\partial_yH_z-\partial_zH_y)-E_y(\partial_zH_x-\partial_xH_z)-E_z(\partial_xH_y-\partial_yH_x)',r'=\mathbf H\cdot(\nabla\times\mathbf E)-\mathbf E\cdot(\nabla\times\mathbf H)\quad(1.1.62)'])
         slide('梯度的旋度与旋度的散度', ['假定场量具有连续的二阶偏导数。', '展开后，每一对混合偏导相等、符号相反，因此抵消。'], [r'[\nabla\times(\nabla\Phi)]_x=\partial_y\partial_z\Phi-\partial_z\partial_y\Phi=0',r'\nabla\cdot(\nabla\times\mathbf A)=\partial_x(\partial_yA_z-\partial_zA_y)+\partial_y(\partial_zA_x-\partial_xA_z)+\partial_z(\partial_xA_y-\partial_yA_x)=0'])
-        slide('泊松方程和拉普拉斯方程', ['静电场可由电位表示；代入电场的高斯定律。', 'ρ 是体电荷密度；无电荷区域满足拉普拉斯方程。'], [r'\mathbf E=-\nabla\Phi\quad(1.1.65)',r'\nabla^2\Phi=-\rho/\epsilon_0\quad(1.1.66)',r'\nabla^2\Phi=0\quad(1.1.67)'])
+        slide('例 1.1.7：泊松方程和拉普拉斯方程', ['静电场可由电位表示；代入电场的高斯定律。', 'ρ 是体电荷密度；无电荷区域满足拉普拉斯方程。'], [r'\mathbf E=-\nabla\Phi\quad(1.1.65)',r'\nabla^2\Phi=-\rho/\epsilon_0\quad(1.1.66)',r'\nabla^2\Phi=0\quad(1.1.67)'])
         slide('泊松方程的逐步推导', ['静电条件：磁感应强度不随时间变化，因而电场的旋度为零。', '在可用单值电位表示的区域，电场等于电位梯度的负值。', 'ε₀ 是自由空间介电常数；ρ 是体电荷密度。'], [r'\partial\mathbf B/\partial t=0\quad\Rightarrow\quad\nabla\times\mathbf E=0,\qquad\mathbf E=-\nabla\Phi\quad(1.1.65)',r'\nabla\cdot\mathbf E=\rho/\epsilon_0\quad\Rightarrow\quad-\nabla\cdot(\nabla\Phi)=\rho/\epsilon_0',r'\nabla^2\Phi=-\rho/\epsilon_0\quad(1.1.66),\qquad\rho=0\quad\Rightarrow\quad\nabla^2\Phi=0\quad(1.1.67)'])
-        slide('静电位的三个方向导数', ['C 是常数；r 是从原点到观察点的距离。', '分别固定另外两个坐标求偏导，负梯度给出电场的三个分量。', 'r̂ 是从原点沿 r 方向的单位矢量；电场大小与距离平方成反比。'], [r'r=\sqrt{x^2+y^2+z^2},\qquad\Phi=C/r',r'E_x=\frac{Cx}{r^3},\qquad E_y=\frac{Cy}{r^3},\qquad E_z=\frac{Cz}{r^3}',r'\mathbf E=\frac{C(x\hat{\mathbf x}+y\hat{\mathbf y}+z\hat{\mathbf z})}{r^3}=\hat{\mathbf r}\frac{C}{r^2}'])
+        slide('例 1.1.8：静电位的三个方向导数', ['C 是常数；r 是从原点到观察点的距离。', '分别固定另外两个坐标求偏导，负梯度给出电场的三个分量。', 'r̂ 是从原点沿 r 方向的单位矢量；电场大小与距离平方成反比。'], [r'r=\sqrt{x^2+y^2+z^2},\qquad\Phi=C/r',r'E_x=\frac{Cx}{r^3},\qquad E_y=\frac{Cy}{r^3},\qquad E_z=\frac{Cz}{r^3}',r'\mathbf E=\frac{C(x\hat{\mathbf x}+y\hat{\mathbf y}+z\hat{\mathbf z})}{r^3}=\hat{\mathbf r}\frac{C}{r^2}'])
         slide('点电荷电位的梯度', ['r 是到原点的距离，r̂ 是沿径向向外的单位矢量。', '对 C/r 求梯度，电场沿径向按距离的平方衰减。'], [r'\Phi=\frac Cr,\qquad\mathbf E=-\nabla\Phi=\hat{\mathbf r}\frac C{r^2}'])
+        radial_potential(self)
         slide('指标记号', ['重复的指标从 1 到 3 求和；δᵢⱼ 是克罗内克符号。', 'εᵢⱼₖ 是列维-奇维塔符号，可将叉积写成分量形式。'], [r'\mathbf A\cdot\mathbf B=A_iB_i,\quad(\mathbf A\times\mathbf B)_i=\epsilon_{ijk}A_jB_k',r'\epsilon_{ijk}\epsilon_{klm}=\delta_{il}\delta_{jm}-\delta_{im}\delta_{jl}'])
         slide('指标符号的定义', ['δᵢⱼ 在 i 与 j 相等时为 1，其余为 0。', 'εᵢⱼₖ 的三个指标有重复时为 0；123 的偶置换为 +1，奇置换为 −1。'], [r'\delta_{ij}=\begin{cases}1&i=j\\0&i\ne j\end{cases}',r'\epsilon_{123}=\epsilon_{231}=\epsilon_{312}=1,\quad\epsilon_{132}=\epsilon_{321}=\epsilon_{213}=-1',r'A_iB_i=A_1B_1+A_2B_2+A_3B_3,\qquad(\mathbf A\times\mathbf B)_1=A_2B_3-A_3B_2'])
         slide('柱坐标微元', ['ρ 为到 z 轴的距离，φ 为方位角，z 为轴向坐标。', '线元各方向长度分别为 dρ、ρdφ、dz。'], [r'd\mathbf l=\hat{\boldsymbol\rho}\,d\rho+\hat{\boldsymbol\phi}\,\rho\,d\phi+\hat{\mathbf z}\,dz',r'dV=\rho\,d\rho\,d\phi\,dz'])
