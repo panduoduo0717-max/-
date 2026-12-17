@@ -9,7 +9,6 @@ def cn(s, size=24, color=WHITE):
 def phase_snapshots(scene):
     title=cn('图 1.1-6：不同时刻的电场空间分布',30,BLUE_B).to_edge(UP)
     bases=[np.array([x,-2.25,0]) for x in (-4.2,0,4.2)]
-    phase=ValueTracker(0)
     axes=VGroup(); curves=VGroup(); markers=VGroup(); labels=VGroup()
     for i,(base,offset) in enumerate(zip(bases,(0,PI/2,PI))):
         axes.add(Arrow(base,base+UP*4.3,buff=0,color=GREY_B,stroke_width=2),Arrow(base+LEFT*1.1,base+RIGHT*1.1,buff=0,color=GREY_B,stroke_width=2),MathTex('kz',font_size=22).next_to(base+UP*4.3,UP,buff=.05))
@@ -25,7 +24,34 @@ def phase_snapshots(scene):
         scene.play(Create(axes[i*3]),Create(axes[i*3+1]),FadeIn(axes[i*3+2]),Create(curves[i]),FadeIn(labels[i]),FadeIn(markers[i]),run_time=2)
     guide=VGroup(*[Arrow(markers[i].get_center()+RIGHT*.18,markers[i+1].get_center()+LEFT*.18,buff=0,color=YELLOW,stroke_width=3) for i in range(2)])
     scene.play(LaggedStart(*[GrowArrow(a) for a in guide],lag_ratio=.5));scene.wait(4)
-    scene.play(*[FadeOut(x) for x in [title,formula,caption,axes,curves,labels,markers,guide]])
+    scene.play(*[FadeOut(x) for x in [caption,axes,curves,labels,markers,guide]])
+
+    phase=ValueTracker(0)
+    ax=Axes(x_range=[0,4*PI,PI],y_range=[-1.25,1.25,1],
+            x_length=7.8,y_length=3.1,tips=False,
+            axis_config={'color':GREY_B}).move_to([-2.3,-.45,0])
+    xlabel=MathTex(r'kz',font_size=25).next_to(ax.x_axis,RIGHT,buff=.1)
+    ylabel=MathTex(r'E_x/E_0',font_size=25).next_to(ax.y_axis,UP,buff=.1)
+    wave=always_redraw(lambda:ax.plot(lambda u:np.cos(u-phase.get_value()),
+                                      x_range=[0,4*PI],color=BLUE_B))
+    peak=always_redraw(lambda:VGroup(
+        Arrow(ax.c2p(phase.get_value(),0),ax.c2p(phase.get_value(),1),
+              buff=0,color=YELLOW),
+        Dot(ax.c2p(phase.get_value(),1),color=YELLOW,radius=.065)))
+    readout=MathTex(r'kz=\omega t',font_size=32,color=YELLOW).move_to([3.5,1.15,0])
+    motion=MathTex(r'\Delta z=\frac{\omega}{k}\Delta t=v_p\Delta t',
+                   font_size=31).move_to([3.5,.15,0])
+    inverted=MathTex(r'\omega t=\pi:\ E_x=-E_0\cos kz',
+                     font_size=27).move_to([3.5,-1.0,0])
+    note=cn('追踪相位为零的波峰。黄箭头是该处沿 x 方向的电场。',22).to_edge(DOWN)
+    scene.play(Create(ax),FadeIn(xlabel),FadeIn(ylabel),FadeIn(wave),FadeIn(peak),
+               Write(readout),FadeIn(note))
+    scene.play(phase.animate.set_value(PI),Write(motion),run_time=5,rate_func=linear)
+    scene.play(Write(inverted));scene.wait(4)
+    scene.play(FadeOut(inverted))
+    scene.play(phase.animate.set_value(2*PI),run_time=5,rate_func=linear)
+    scene.wait(3)
+    scene.play(*[FadeOut(m) for m in list(scene.mobjects)])
 
 
 def vector_add_subtract(scene):
@@ -48,16 +74,40 @@ def vector_add_subtract(scene):
 
 def cross_projection(scene):
     title=cn('图 1.1-8：矢量叉积',30,BLUE_B).to_edge(UP)
-    o=np.array([-3.7,-1.7,0]);a=np.array([3.1,.5,0]);b=np.array([.9,2.,0]);tip=o+a+b
-    area=Polygon(o,o+a,tip,o+b,fill_color=BLUE_B,fill_opacity=.2,color=BLUE_B)
-    va=Arrow(o,o+a,buff=0,color=BLUE_B);vb=Arrow(o,o+b,buff=0,color=YELLOW)
-    # The circle and dot are the standard representation of a vector out of the screen.
-    outward=VGroup(Circle(radius=.24,color=GREEN_B).move_to(o),Dot(o,color=GREEN_B,radius=.07))
-    eq=MathTex(r'|\mathbf A\times\mathbf B|=AB\sin\theta',font_size=33).move_to([3.1,.8,0])
-    notes=VGroup(cn('大小：平行四边形的面积',23),cn('方向：垂直 A、B 所在平面',23),cn('圆点表示指向屏幕外',23,GREEN_B)).arrange(DOWN,aligned_edge=LEFT,buff=.27).move_to([3.1,-.65,0])
-    la=MathTex(r'\mathbf A',color=BLUE_B,font_size=26).next_to(va,DOWN);lb=MathTex(r'\mathbf B',color=YELLOW,font_size=26).next_to(vb,LEFT)
-    scene.play(FadeIn(title),GrowArrow(va),GrowArrow(vb),FadeIn(la),FadeIn(lb));scene.play(FadeIn(area),Write(eq));scene.play(FadeIn(outward),FadeIn(notes));scene.wait(5)
-    scene.play(*[FadeOut(m) for m in [title,area,va,vb,la,lb,outward,eq,notes]])
+    o=np.array([-5.1,-.3,0]);a=2.8*RIGHT
+    angle=ValueTracker(PI/5)
+    def b():
+        return 1.75*np.array([np.cos(angle.get_value()),np.sin(angle.get_value()),0])
+    area=always_redraw(lambda:Polygon(o,o+a,o+a+b(),o+b(),
+                                     fill_color=BLUE_B,fill_opacity=.2,color=BLUE_B))
+    va=Arrow(o,o+a,buff=0,color=BLUE_B)
+    vb=always_redraw(lambda:Arrow(o,o+b(),buff=0,color=YELLOW))
+    projection=always_redraw(lambda:DashedLine(o+b(),o+b()[0]*RIGHT,color=YELLOW)
+                             if abs(b()[1])>.025 else VGroup())
+    la=MathTex(r'\mathbf A',color=BLUE_B,font_size=26).next_to(va,DOWN)
+    lb=MathTex(r'\mathbf B',color=YELLOW,font_size=26)
+    lb.add_updater(lambda m:m.next_to(o+b(),LEFT,buff=.12))
+    normal_location=np.array([3.45,-1.28,0])
+    def right_hand_symbol():
+        height=b()[1]
+        if abs(height)<.035:
+            return VGroup()
+        mark=Dot(radius=.06,color=GREEN_B) if height>0 else Cross(stroke_color=GREEN_B).scale(.10)
+        return VGroup(Circle(radius=.23,color=GREEN_B),mark).move_to(normal_location)
+    normal=always_redraw(right_hand_symbol)
+    eq=MathTex(r'|\mathbf A\times\mathbf B|=AB\sin\theta',font_size=33).move_to([3.25,1.55,0])
+    notes=VGroup(cn('虚线：高 B sin θ；底边：A',22),
+                 cn('θ：A 与 B 的夹角，取 0 到 π',22),
+                 cn('右手：四指从 A 转向 B，拇指给出方向',21),
+                 cn('⊙ 向外，⊗ 向里；平行时叉积为零',21,GREEN_B)
+                 ).arrange(DOWN,aligned_edge=LEFT,buff=.22).move_to([3.45,.0,0])
+    scene.play(FadeIn(title),FadeIn(area),GrowArrow(va),FadeIn(vb),FadeIn(la),
+               FadeIn(lb),FadeIn(projection),Write(eq),FadeIn(notes),FadeIn(normal))
+    scene.play(angle.animate.set_value(PI/2),run_time=3);scene.wait(2)
+    scene.play(angle.animate.set_value(0),run_time=3);scene.wait(2)
+    scene.play(angle.animate.set_value(-PI/3),run_time=3);scene.wait(4)
+    lb.clear_updaters()
+    scene.play(*[FadeOut(m) for m in list(scene.mobjects)])
     title=cn('图 1.1-9：直角坐标系中矢量的投影',30,BLUE_B).to_edge(UP)
     o=np.array([-2.,-1.5,0]); ex=np.array([-1.0,-.55,0]);ey=np.array([1.3,0,0]);ez=np.array([0,1.2,0])
     x,y,z=1.1,2.,1.8

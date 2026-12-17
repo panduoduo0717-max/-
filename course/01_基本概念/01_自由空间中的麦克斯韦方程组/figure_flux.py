@@ -40,10 +40,14 @@ def divergence_box(scene):
                       Arrow(poscenter-.12*unit,poscenter+.95*unit,buff=0,color=BLUE_B,stroke_width=4))
         terms=VGroup(MathTex('D_'+name+'^-',font_size=24,color=YELLOW).next_to(arrows[0],DOWN,buff=.06),
                      MathTex('D_'+name+'^+',font_size=24,color=BLUE_B).next_to(arrows[1],UP,buff=.06))
-        eq=VGroup(MathTex(flux,font_size=27),MathTex(ratio,font_size=29)).arrange(DOWN,buff=.5).move_to([2.45,.8,0])
+        coords=['x_0','y_0','z_0']
+        coords[axis]+=r'\pm\Delta '+name+'/2'
+        samples=MathTex(r'D_'+name+r'^\pm=D_'+name+'('+','.join(coords)+')',font_size=26)
+        eq=VGroup(samples,MathTex(flux,font_size=27),MathTex(ratio,font_size=29)).arrange(DOWN,buff=.38).move_to([2.45,.8,0])
         if eq.width>7.0: eq.scale_to_fit_width(7.0)
         scene.play(FadeOut(current_eq),FadeIn(faces),GrowArrow(arrows[0]),GrowArrow(arrows[1]),FadeIn(terms))
-        scene.play(Write(eq[0]));scene.wait(2);scene.play(Write(eq[1]));scene.wait(3)
+        scene.play(Write(eq[0]));scene.wait(2);scene.play(Write(eq[1]));scene.wait(2)
+        scene.play(Write(eq[2]));scene.wait(3)
         scene.play(FadeOut(faces),FadeOut(arrows),FadeOut(terms));current_eq=eq
     e0=MathTex(r'\nabla\!\cdot\mathbf D=\lim_{\Delta V\to0}\frac{\Phi_x+\Phi_y+\Phi_z}{\Delta V}\quad(1.1.30)',font_size=27).move_to([2.35,1.45,0])
     e3=MathTex(r'\nabla\!\cdot\mathbf D=\frac{\partial D_x}{\partial x}+\frac{\partial D_y}{\partial y}+\frac{\partial D_z}{\partial z}\quad(1.1.29)',font_size=27).move_to([2.35,.25,0])
@@ -54,25 +58,45 @@ def divergence_box(scene):
 
 def boundary_pillbox(scene):
     title=cn('图 1.1-11：由扁盒极限得到法向边界条件',30,BLUE_B).to_edge(UP)
-    z=ValueTracker(1.15); cx=-3.3;cy=-.4; halfwidth=1.35
-    interface=Line([cx-2,cy,0],[cx+2,cy,0],color=BLUE_B,stroke_width=5)
-    box=always_redraw(lambda:Rectangle(width=2*halfwidth,height=2*z.get_value(),color=WHITE).move_to([cx,cy,0]))
-    top=always_redraw(lambda:Arrow([cx,cy+z.get_value(),0],[cx,cy+z.get_value()+.75,0],buff=0,color=YELLOW))
-    bottom=always_redraw(lambda:Arrow([cx,cy-z.get_value(),0],[cx,cy-z.get_value()-.75,0],buff=0,color=GREEN_B))
-    charges=VGroup(*[MathTex('+',font_size=24,color=RED_B).move_to([cx+x,cy,0]) for x in [-.9,-.45,0,.45,.9]])
-    labels=VGroup(cn('区域 1',21).move_to([-5.3,1.4,0]),cn('区域 2',21).move_to([-5.3,-2.1,0]),MathTex(r'\hat{\mathbf s}',font_size=24,color=YELLOW).move_to([-2.,1.4,0]))
-    d1=Arrow([cx+.95,cy+.1,0],[cx+.95,cy+1.05,0],buff=0,color=BLUE_B)
-    d2=Arrow([cx+.95,cy-.1,0],[cx+.95,cy-.8,0],buff=0,color=BLUE_B)
-    dlabels=VGroup(MathTex(r'D_{1z}>0',font_size=23,color=BLUE_B).next_to(d1,RIGHT,buff=.08),MathTex(r'D_{2z}<0',font_size=23,color=BLUE_B).next_to(d2,RIGHT,buff=.08))
+    z=ValueTracker(1.05)
+    origin=LEFT*3.7+DOWN*.4
+    width=RIGHT*1.2
+    depth=np.array([.43,.26,0.])
+    corners=[origin-width-depth,origin+width-depth,origin+width+depth,origin-width+depth]
+    interface=Polygon(*[origin+1.47*(p-origin) for p in corners],
+                      color=BLUE_B,fill_opacity=.13)
+    def cap(sign, color):
+        return Polygon(*[p+sign*z.get_value()*UP for p in corners],
+                       color=color,fill_opacity=.28,stroke_width=2)
+    top_cap=always_redraw(lambda:cap(1,YELLOW))
+    bottom_cap=always_redraw(lambda:cap(-1,GREEN_B))
+    sides=always_redraw(lambda:VGroup(*[
+        Polygon(p-z.get_value()*UP,q-z.get_value()*UP,q+z.get_value()*UP,p+z.get_value()*UP,
+                color=GREY_B,fill_opacity=.09,stroke_width=1.2)
+        for p,q in zip(corners,corners[1:]+corners[:1])]))
+    normals=always_redraw(lambda:VGroup(*[
+        Arrow(origin+sign*z.get_value()*UP,origin+sign*(z.get_value()+.64)*UP,
+              buff=0,color=color)
+        for sign,color in [(1,YELLOW),(-1,GREEN_B)]]))
+    charges=VGroup(*[MathTex('+',font_size=22,color=RED_B).move_to(origin+x*RIGHT)
+                     for x in [-.85,-.43,0,.43,.85]])
+    labels=VGroup(cn('区域 1',21).move_to([-5.65,1.45,0]),
+                  cn('区域 2',21).move_to([-5.65,-2.1,0]),
+                  MathTex(r'+\hat{\mathbf s}',font_size=23,color=YELLOW).move_to([-2.65,1.75,0]),
+                  MathTex(r'-\hat{\mathbf s}',font_size=23,color=GREEN_B).move_to([-2.65,-2.18,0]))
+    area=MathTex(r'\Delta S_{\rm side}=P\Delta z\longrightarrow0,\quad\Delta S_{\rm cap}=\Delta S',
+                 font_size=26).move_to([0,2.43,0])
     e1=MathTex(r'\iint_S\mathbf D\cdot d\mathbf S=\iiint_V\rho\,dV',font_size=30).move_to([2.5,1.4,0])
     e2=MathTex(r'(D_{1z}-D_{2z})\Delta S=\rho_s\Delta S',font_size=28).move_to([2.5,.55,0])
     e3=MathTex(r'D_{1z}-D_{2z}=\rho_s\quad(1.1.34)',font_size=30).move_to([2.5,-.3,0])
     e4=MathTex(r'\hat{\mathbf s}\cdot(\mathbf D_1-\mathbf D_2)=\rho_s\quad(1.1.35)',font_size=28).move_to([2.5,-1.15,0])
-    note=cn('有限体电荷和侧面通量随厚度趋零；面电荷可保留',21).to_edge(DOWN,buff=.18)
-    scene.play(FadeIn(title),Create(interface),Create(box),GrowArrow(top),GrowArrow(bottom),FadeIn(charges),FadeIn(labels),FadeIn(note),Write(e1))
-    scene.play(GrowArrow(d1),GrowArrow(d2),FadeIn(dlabels))
-    scene.play(z.animate.set_value(.16),run_time=4);scene.play(Write(e2));scene.wait(3);scene.play(Write(e3));scene.wait(3);scene.play(Write(e4));scene.wait(5)
-    scene.play(*[FadeOut(m) for m in [title,interface,box,top,bottom,charges,labels,d1,d2,dlabels,e1,e2,e3,e4,note]])
+    note=cn('P 为底面周长。侧面随厚度消失，上下盖面积保持不变。',21).to_edge(DOWN,buff=.18)
+    scene.play(FadeIn(title),Create(interface),FadeIn(bottom_cap),FadeIn(sides),
+               FadeIn(top_cap),FadeIn(normals),FadeIn(charges),FadeIn(labels),FadeIn(note),Write(e1))
+    scene.play(Write(area))
+    scene.play(z.animate.set_value(.075),run_time=5)
+    scene.play(Write(e2));scene.wait(3);scene.play(Write(e3));scene.wait(3);scene.play(Write(e4));scene.wait(5)
+    scene.play(*[FadeOut(m) for m in list(scene.mobjects)])
 
 
 def boundary_strip(scene):
@@ -81,11 +105,23 @@ def boundary_strip(scene):
     cx,cy=-3.2,-.3
     height=ValueTracker(1.4)
     interface=Line([cx-2,cy,0],[cx+2,cy,0],color=GREY_B,stroke_width=4)
-    loop=always_redraw(lambda:Rectangle(width=2.9,height=height.get_value(),color=YELLOW).move_to([cx,cy,0]))
+    loop=always_redraw(lambda:Rectangle(width=2.9,height=height.get_value(),
+                                        color=YELLOW,fill_color=BLUE_B,
+                                        fill_opacity=.22).move_to([cx,cy,0]))
     top=always_redraw(lambda:Arrow([cx-.9,cy+height.get_value()/2,0],[cx+.9,cy+height.get_value()/2,0],buff=0,color=YELLOW,stroke_width=3))
     bottom=always_redraw(lambda:Arrow([cx+.9,cy-height.get_value()/2,0],[cx-.9,cy-height.get_value()/2,0],buff=0,color=YELLOW,stroke_width=3))
     normal=Arrow([cx-1.75,cy-.65,0],[cx-1.75,cy+.65,0],buff=0,color=GREEN_B)
-    labels=VGroup(cn('区域 1',20).move_to([-5.55,1.35,0]),cn('区域 2',20).move_to([-5.55,-1.8,0]),MathTex(r'\hat{\mathbf n}',font_size=24,color=GREEN_B).next_to(normal,LEFT),MathTex(r'\delta',font_size=26,color=YELLOW).move_to([-1.45,cy+.45,0]))
+    labels=VGroup(cn('区域 1',20).move_to([-5.55,1.35,0]),cn('区域 2',20).move_to([-5.55,-1.8,0]),MathTex(r'\hat{\mathbf n}',font_size=24,color=GREEN_B).next_to(normal,LEFT))
+    short_edges=always_redraw(lambda:VGroup(*[
+        Arrow([cx+side*1.45,cy+side*height.get_value()/2,0],
+              [cx+side*1.45,cy-side*height.get_value()/2,0],
+              buff=0,color=YELLOW,stroke_width=3,max_tip_length_to_length_ratio=.26)
+        for side in (-1,1)]))
+    dl_plus=MathTex(r'd\mathbf l=+\hat{\mathbf t}\,dl',font_size=22,color=YELLOW)
+    dl_minus=MathTex(r'd\mathbf l=-\hat{\mathbf t}\,dl',font_size=22,color=YELLOW)
+    dl_plus.add_updater(lambda m:m.move_to([cx,cy+height.get_value()/2+.25,0]))
+    dl_minus.add_updater(lambda m:m.move_to([cx,cy-height.get_value()/2-.27,0]))
+    delta=MathTex(r'\delta',font_size=24,color=YELLOW).move_to([-1.45,cy+.18,0])
     h1=Arrow([-3.9,1.25,0],[-2.1,1.25,0],buff=0,color=BLUE_B)
     h2=Arrow([-3.9,-1.85,0],[-3.0,-1.85,0],buff=0,color=BLUE_B)
     hlabs=VGroup(MathTex(r'H_{1x}',font_size=25,color=BLUE_B).next_to(h1,UP),MathTex(r'H_{2x}',font_size=25,color=BLUE_B).next_to(h2,DOWN))
@@ -99,12 +135,34 @@ def boundary_strip(scene):
     eq3=MathTex(r'\hat{\mathbf n}\times(\mathbf H_1-\mathbf H_2)=\mathbf J_s\quad(1.1.49)',font_size=28).move_to([2.65,-.45,0])
     eq4=MathTex(r'\hat{\mathbf n}\times(\mathbf E_1-\mathbf E_2)=0\quad(1.1.53)',font_size=28).move_to([2.65,-1.35,0])
     note=cn('n 指向区域 1；⊗ 表示面电流垂直画面向里',21).to_edge(DOWN,buff=.15)
-    scene.play(FadeIn(title),Create(interface),Create(loop),GrowArrow(top),GrowArrow(bottom),GrowArrow(normal),FadeIn(labels),FadeIn(note),Write(eq1))
+    geometry=MathTex(r'\Delta S=\delta\Delta l,\qquad\hat{\mathbf s}=\hat{\mathbf t}\times\hat{\mathbf n}',
+                     font_size=26).move_to([0,2.43,0])
+    small_terms=MathTex(r'\iint_S\partial_t\mathbf D\cdot d\mathbf S=O(\delta\Delta l)',
+                        font_size=25).move_to([2.65,.48,0])
+    short_terms=MathTex(r'\int_{\text{short edges}}\mathbf H\cdot d\mathbf l=O(\delta)',
+                        font_size=25).move_to([2.65,-.43,0])
+    sheet_term=MathTex(r'\iint_S\mathbf J\cdot d\mathbf S\ \longrightarrow\ J_{sy}\Delta l',
+                      font_size=25,color=RED_B).move_to([2.65,-1.34,0])
+    faraday=MathTex(r'\oint_C\mathbf E\cdot d\mathbf l=-\partial_t\iint_S\mathbf B\cdot d\mathbf S',
+                    font_size=25).move_to(eq1)
+    thin_flux=MathTex(r'\left|\partial_t\iint_S\mathbf B\cdot d\mathbf S\right|=O(\delta\Delta l)\to0',
+                      font_size=25).move_to(eq2)
+    scene.play(FadeIn(title),Create(interface),FadeIn(loop),FadeIn(top),FadeIn(bottom),
+               FadeIn(short_edges),GrowArrow(normal),FadeIn(labels),FadeIn(note),Write(eq1))
+    scene.play(FadeIn(dl_plus),FadeIn(dl_minus),FadeIn(delta),Write(geometry))
     scene.play(GrowArrow(h1),GrowArrow(h2),FadeIn(hlabs),FadeIn(current),FadeIn(current_label))
-    scene.play(height.animate.set_value(.15),run_time=4)
-    scene.play(Write(eq2));scene.wait(3);scene.play(Write(eq3));scene.wait(3)
-    scene.play(FadeOut(h1),FadeOut(h2),FadeOut(hlabs),FadeIn(e1field),FadeIn(e2field),FadeIn(elabs),Write(eq4));scene.wait(5)
-    scene.play(*[FadeOut(m) for m in [title,interface,loop,top,bottom,normal,labels,e1field,e2field,elabs,current,current_label,eq1,eq2,eq3,eq4,note]])
+    scene.play(Write(small_terms),Write(short_terms),Write(sheet_term),run_time=3)
+    scene.wait(3)
+    scene.play(height.animate.set_value(.10),FadeOut(small_terms),
+               FadeOut(short_terms),run_time=5,rate_func=linear)
+    scene.play(TransformMatchingTex(sheet_term,eq2));scene.wait(3)
+    scene.play(Write(eq3));scene.wait(4)
+    scene.play(FadeOut(h1),FadeOut(h2),FadeOut(hlabs),FadeOut(current),FadeOut(current_label),
+               FadeOut(eq3),FadeIn(e1field),FadeIn(e2field),FadeIn(elabs),
+               TransformMatchingTex(eq1,faraday),TransformMatchingTex(eq2,thin_flux))
+    scene.play(Write(eq4));scene.wait(5)
+    dl_plus.clear_updaters(); dl_minus.clear_updaters()
+    scene.play(*[FadeOut(m) for m in list(scene.mobjects)])
 
 
 class FluxDerivation(Scene):

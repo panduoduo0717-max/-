@@ -14,6 +14,12 @@ def stokes_figures(scene):
     surface=Rectangle(width=w,height=h,color=BLUE_B,fill_opacity=.10).move_to(center)
     p=[center+[-w/2,-h/2,0],center+[w/2,-h/2,0],center+[w/2,h/2,0],center+[-w/2,h/2,0]]
     edges=VGroup(*[Arrow(p[i],p[(i+1)%4],buff=0,color=YELLOW,stroke_width=5,max_tip_length_to_length_ratio=.12) for i in range(4)])
+    edge_labels=VGroup(*[
+        MathTex(s,font_size=21,color=YELLOW).next_to(edges[i].get_center(), side, buff=.1)
+        for i,(s,side) in enumerate([
+            (r'+\hat{\mathbf x}\,dx',UP),(r'+\hat{\mathbf y}\,dy',LEFT),
+            (r'-\hat{\mathbf x}\,dx',DOWN),(r'-\hat{\mathbf y}\,dy',RIGHT)
+        ])])
     xlab=MathTex(r'\Delta x',font_size=27).next_to(surface,DOWN,buff=.1)
     ylab=MathTex(r'\Delta y',font_size=27).next_to(surface,LEFT,buff=.12)
     normal=VGroup(Circle(radius=.13,color=GREEN),Dot(radius=.035,color=GREEN)).move_to(center)
@@ -28,8 +34,10 @@ def stokes_figures(scene):
         if line.width>5.7: line.scale_to_fit_width(5.7)
     defs=text('x± = x₀ ± Δx/2；y± = y₀ ± Δy/2',19).move_to([2.35,-2.3,0])
     scene.play(FadeIn(title),Create(surface),FadeIn(xlab),FadeIn(ylab),FadeIn(normal),FadeIn(nlabel),FadeIn(note))
-    scene.play(LaggedStart(*[GrowArrow(a) for a in edges],lag_ratio=.4),Write(lines[0]),run_time=4)
+    scene.play(LaggedStart(*[AnimationGroup(GrowArrow(a),FadeIn(l)) for a,l in zip(edges,edge_labels)],
+                          lag_ratio=.4),Write(lines[0]),run_time=4)
     scene.play(Write(lines[1]),FadeIn(defs),Indicate(edges[1]),Indicate(edges[3]),run_time=3)
+    scene.play(Indicate(edges[0]),Indicate(edges[2]),run_time=2)
     scene.play(Write(lines[2]),surface.animate.set_fill(BLUE,opacity=.25),run_time=2)
     scene.play(Write(lines[3]),run_time=2); scene.wait(5); clear()
 
