@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from linked_animations import linked_faraday, linked_gauss, linked_wave
 from figure_frequency import frequency_figure, phase_figure
 from figure_wave_vectors import phase_snapshots, vector_add_subtract, cross_projection
-from figure_flux import divergence_box, boundary_pillbox
+from figure_flux import divergence_box, boundary_pillbox, boundary_strip
 from figure_stokes import stokes_figures
 from figure_divergence_theorem import divergence_theorem
 from coordinate_elements import coordinate_elements
@@ -256,6 +256,9 @@ class IntegratedLesson(Scene):
                 leads=VGroup(DashedLine([x0,top,0],[x,top,0]),DashedLine([x,top,0],[x,-.16,0]),DashedLine([x,-.54,0],[x,bot,0]),DashedLine([x,bot,0],[x0,bot,0]))
                 return VGroup(leads,circle,label)
             meters=VGroup(meter(-4.15,'V_2',True),meter(.8,'V_1'),meter(1.45,'V_3'))
+            # V3 的引线从左侧两节点沿回路外侧绕行至右侧电压表。
+            v3=meters[2]; vx=1.45; high=top+.32; low=bot-.32
+            v3[0].become(VGroup(DashedLine([left,top,0],[left,high,0]),DashedLine([left,high,0],[vx,high,0]),DashedLine([vx,high,0],[vx,-.16,0]),DashedLine([vx,-.54,0],[vx,low,0]),DashedLine([vx,low,0],[left,low,0]),DashedLine([left,low,0],[left,bot,0])))
             polarities=VGroup(*[VGroup(txt(top_sign,18).move_to([x,-.04,0]),txt(bottom_sign,18).move_to([x,-.68,0])) for x,top_sign,bottom_sign in [(-4.15,'−','+'),(.8,'+','−'),(1.45,'+','−')]])
             self.play(FadeIn(h),Create(wires),FadeIn(resistors),FadeIn(dots),FadeIn(legend)); self.play(LaggedStart(*[GrowArrow(a) for a in arrows],lag_ratio=.4),dots.animate.scale(1.4),run_time=3)
             self.play(LaggedStart(*[FadeIn(m) for m in meters],lag_ratio=.35),FadeIn(polarities),run_time=3)
@@ -275,17 +278,7 @@ class IntegratedLesson(Scene):
         circuit_figure(10)
         slide('例 1.1.5：电压表引线的路径', ['V₁ 和 V₃ 的引线路径与 R₁ 所围区域不含变化磁通。', 'V₂ 的引线路径与 R₂ 所围区域不含变化磁通。', 'V₂ 与 V₃ 虽接在同一对节点，其引线围成的面积包含变化磁通。'], [r'V_1=IR_1=2.5\,\mathrm V,\qquad V_2=IR_2=7.5\,\mathrm V,\qquad V_3=2.5\,\mathrm V',r'\oint_C\mathbf E\cdot d\mathbf l=-d\Psi/dt\ne0'])
         circuit_figure(20)
-        h=txt('图 1.1-17：跨越界面的狭长环路',30,BLUE_B).to_edge(UP)
-        interface=Line(LEFT*4,RIGHT*4,color=GREY_B)
-        loop=Rectangle(width=4,height=1.8,color=YELLOW)
-        upper=Arrow(LEFT*1.7+UP*.9,RIGHT*1.7+UP*.9,buff=0,color=BLUE_B)
-        lower=Arrow(RIGHT*1.7+DOWN*.9,LEFT*1.7+DOWN*.9,buff=0,color=BLUE_B)
-        normal=Arrow(DOWN*1.3,UP*1.3,buff=0,color=GREEN).shift(RIGHT*2.7)
-        labels=VGroup(txt('区域 1',22),txt('区域 2',22)).arrange(DOWN,buff=1.2).shift(LEFT*4.8)
-        note=txt('缩小环路高度；上下长边保留，短边贡献趋于零',23).to_edge(DOWN)
-        self.play(FadeIn(h),Create(interface),Create(loop),GrowArrow(upper),GrowArrow(lower),GrowArrow(normal),FadeIn(labels),FadeIn(note))
-        self.play(loop.animate.stretch(.15,1),upper.animate.shift(DOWN*.765),lower.animate.shift(UP*.765),run_time=4)
-        self.wait(5); self.play(*[FadeOut(m) for m in list(self.mobjects)])
+        boundary_strip(self)
         slide('例 1.1.6：由环路积分推导切向边界条件', ['狭长环路跨越两区域；令环路高度 δ 趋于零。', '有限的磁通变化和位移电流项趋零；界面电流项可保留。', 'n 从区域 2 指向区域 1；Jₛ 为表面电流密度。'], [r'\oint_C\mathbf E\cdot d\mathbf l=-\frac{d}{dt}\iint_S\mathbf B\cdot d\mathbf S',r'\oint_C\mathbf H\cdot d\mathbf l=\iint_S(\mathbf J+\partial_t\mathbf D)\cdot d\mathbf S',r'\hat{\mathbf n}\times(\mathbf E_1-\mathbf E_2)=0,\qquad\hat{\mathbf n}\times(\mathbf H_1-\mathbf H_2)=\mathbf J_s'])
         slide('常用矢量恒等式', ['在直角坐标中逐分量展开，并交换连续二阶混合偏导数。', '这些恒等式用于波动方程与电磁能量关系的推导。'], [r'\nabla\times(\nabla\times\mathbf E)=\nabla(\nabla\cdot\mathbf E)-\nabla^2\mathbf E\quad(1.1.61)',r'\nabla\cdot(\mathbf E\times\mathbf H)=\mathbf H\cdot(\nabla\times\mathbf E)-\mathbf E\cdot(\nabla\times\mathbf H)\quad(1.1.62)',r'\nabla\cdot(\nabla\times\mathbf A)=0\quad(1.1.63),\qquad\nabla\times(\nabla\Phi)=0\quad(1.1.64)'])
         slide('叉积散度恒等式的分量推导', ['Eᵢ、Hₖ 是直角坐标分量；重复指标从 1 到 3 求和。', '先对乘积求导，再利用 εᵢⱼₖ 的循环置换与反对称性。'], [r'\nabla\cdot(\mathbf E\times\mathbf H)=\partial_i(\epsilon_{ijk}E_jH_k)',r'=\epsilon_{ijk}H_k\partial_iE_j+\epsilon_{ijk}E_j\partial_iH_k',r'=\mathbf H\cdot(\nabla\times\mathbf E)-\mathbf E\cdot(\nabla\times\mathbf H)\quad(1.1.62)'])
