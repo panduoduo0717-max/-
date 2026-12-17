@@ -13,6 +13,7 @@ from coordinate_elements import coordinate_elements
 from spectrum_scales import spectrum_scales
 from point_charge_flux import point_charge_flux
 from potential_gradient import potential_gradient
+from continuity_field import continuity_field
 
 # 根据教材第 1.1 节正文编排；不包括课后习题。
 class IntegratedLesson(Scene):
@@ -95,6 +96,7 @@ class IntegratedLesson(Scene):
         self.play(FadeIn(heading),Create(conductor),FadeIn(current),FadeIn(note)); self.play(LaggedStart(*[Create(r) for r in rings],lag_ratio=.3),LaggedStart(*[GrowArrow(a) for a in arrows],lag_ratio=.3),run_time=4); self.wait(5)
         self.play(*[FadeOut(m) for m in list(self.mobjects)])
         slide('连续性方程的推导', ['对安培定律两边取散度；旋度的散度恒为零。', '把电场高斯定律代入，得到电荷守恒的微分形式。'], [r'\nabla\cdot(\nabla\times\mathbf H)=\nabla\cdot\mathbf J+\frac{\partial}{\partial t}(\nabla\cdot\mathbf D)=0',r'\nabla\cdot\mathbf J=-\frac{\partial\rho}{\partial t}\qquad(1.1.5)'])
+        continuity_field(self)
         slide('电荷连续性与自由空间本构关系', ['流出微元的电流使其中的电荷减少。', 'ε₀ 为自由空间介电常数，μ₀ 为自由空间磁导率。', '常数近似值：ε₀ ≈ 8.85×10⁻¹² F/m，μ₀ ≈ 4π×10⁻⁷ H/m。'], [r'\nabla\cdot\mathbf J=-\frac{\partial\rho}{\partial t}\qquad(1.1.5)',r'\mathbf D=\epsilon_0\mathbf E\quad(1.1.6a),\qquad\mathbf B=\mu_0\mathbf H\quad(1.1.6b)'])
         slide('无源区域的方程', ['无源仅指所研究的区域内 J = 0、ρ = 0；其他区域仍可能存在源。', '将自由空间本构关系代入，得到无源区域的方程。'], [r'\nabla\times\mathbf H=\epsilon_0\frac{\partial\mathbf E}{\partial t}\quad(1.1.7),\quad \nabla\times\mathbf E=-\mu_0\frac{\partial\mathbf H}{\partial t}\quad(1.1.8)',r'\nabla\cdot\mathbf E=0\quad(1.1.9),\qquad\nabla\cdot\mathbf H=0\quad(1.1.10)'])
         slide('无源方程的直角坐标分量（一）', ['将旋度按直角坐标的 x、y、z 分量展开。', '下标表示相应坐标方向上的分量。'], [r'\frac{\partial H_z}{\partial y}-\frac{\partial H_y}{\partial z}=\epsilon_0\frac{\partial E_x}{\partial t}\qquad(1.1.11a)',r'\frac{\partial H_x}{\partial z}-\frac{\partial H_z}{\partial x}=\epsilon_0\frac{\partial E_y}{\partial t}\qquad(1.1.11b)',r'\frac{\partial H_y}{\partial x}-\frac{\partial H_x}{\partial y}=\epsilon_0\frac{\partial E_z}{\partial t}\qquad(1.1.11c)'])
@@ -127,8 +129,10 @@ class IntegratedLesson(Scene):
         slide('空间频率的参考单位', ['K₀ 对应每米空间距离内变化一个周期。', 'k = 2K₀ 与 k = 3K₀ 分别对应每米两个和三个周期。'], [r'K_0=2\pi\,\mathrm{m}^{-1}\qquad(1.1.22)',r'k=K_0:\ \lambda=1\,\mathrm{m},\qquad k=2K_0:\ \lambda=0.5\,\mathrm{m}'])
         frequency_figure(self, spatial=True)
         slide('自由空间中的频率换算', ['令空间频率 k = A K₀，A 表示以 K₀ 为单位的数值。', 'c 为自由空间光速；ħ 为约化普朗克常数。'], [r'\lambda=\frac{1}{A}\,\mathrm m,\qquad f=3\times10^8 A\,\mathrm{Hz}',r'\hbar\omega\approx1.24\times10^{-6}A\,\mathrm{eV}'])
-        slide('例 1.1.1：常用设备的工作频率', ['调幅收音机：535～1605 kHz；短波收音机：3～30 MHz。', '调频收音机：88～108 MHz；微波炉：2.45 GHz。', '这些设备频率来自书中的示例，空间频率可由自由空间色散关系换算。'], [r'\frac{k}{K_0}=\frac{f}{3\times10^8\,\mathrm{Hz}},\qquad K_0=2\pi\,\mathrm m^{-1}',r'2.45\,\mathrm{GHz}\quad\longrightarrow\quad k\approx8.17K_0'])
+        slide('例 1.1.1：常用设备的工作频率', ['调幅收音机：535～1605 kHz；短波收音机：3～30 MHz。', '调频收音机：88～108 MHz；微波炉：2.45 GHz。', '这些设备的空间频率可由自由空间色散关系换算。'], [r'\frac{k}{K_0}=\frac{f}{3\times10^8\,\mathrm{Hz}},\qquad K_0=2\pi\,\mathrm m^{-1}',r'2.45\,\mathrm{GHz}\quad\longrightarrow\quad k\approx8.17K_0'])
         slide('例 1.1.1：导航、电视与卫星', ['机场导航：108～112 MHz。', '电视 2～4 频道：54～72 MHz；5～6 频道：76～88 MHz。', '电视 7～13 频道：174～216 MHz；14～83 频道：470～890 MHz。', '卫星下行：3.70～4.20 GHz；上行：5.925～6.425 GHz。'], [])
+        slide('例 1.1.1：无线电频率换算', ['空间频率的数值由 k/K₀ = f/(3×10⁸ Hz) 计算。', 'K₀ = 2π m⁻¹；下面各范围均以 K₀ 为单位。', '导航频段下限 108 MHz 对应 0.360；原表印作 0.35。'], [r'\mathrm{AM}:\quad 535\!\sim\!1605\,\mathrm{kHz}\quad\to\quad(0.00178\!\sim\!0.00535)K_0',r'\mathrm{SW}:\quad 3\!\sim\!30\,\mathrm{MHz}\quad\to\quad(0.01\!\sim\!0.10)K_0',r'\mathrm{FM}:\quad 88\!\sim\!108\,\mathrm{MHz}\quad\to\quad(0.293\!\sim\!0.360)K_0',r'\mathrm{navigation}:\quad108\!\sim\!112\,\mathrm{MHz}\quad\to\quad(0.360\!\sim\!0.373)K_0'])
+        slide('例 1.1.1：电视、微波和卫星频率换算', ['电视各频道、微波炉及卫星通信的频率，均用相同关系换算。', '下行和上行分别指卫星向地面、地面向卫星的通信。'], [r'\mathrm{TV}\;2\!\sim\!4:\ (0.18\!\sim\!0.24)K_0,\quad 5\!\sim\!6:\ (0.253\!\sim\!0.293)K_0',r'\mathrm{TV}\;7\!\sim\!13:\ (0.58\!\sim\!0.72)K_0,\quad 14\!\sim\!83:\ (1.57\!\sim\!2.97)K_0',r'\mathrm{microwave}:\quad2.45\,\mathrm{GHz}\to8.17K_0',r'\mathrm{satellite}:\quad \mathrm{downlink}\ (12.3\!\sim\!14)K_0,\quad \mathrm{uplink}\ (19.75\!\sim\!21.4)K_0'])
         heading=txt('图 1.1-5：电磁波谱段（示意）',31,BLUE_B).to_edge(UP)
         spectrum=VGroup(*[VGroup(RoundedRectangle(width=1.65,height=.8,corner_radius=.08,color=c),txt(n,21).move_to(ORIGIN)).arrange(ORIGIN) for n,c in [('无线电',BLUE_B),('微波',TEAL_B),('红外线',RED_B),('可见光',YELLOW),('紫外线',PURPLE_B),('X 射线',PINK),('γ 射线',WHITE)] ]).arrange(RIGHT,buff=.08)
         spectrum.scale_to_fit_width(12).shift(UP*.2)
