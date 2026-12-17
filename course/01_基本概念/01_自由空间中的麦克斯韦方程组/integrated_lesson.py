@@ -12,6 +12,7 @@ from figure_divergence_theorem import divergence_theorem
 from coordinate_elements import coordinate_elements
 from spectrum_scales import spectrum_scales
 from point_charge_flux import point_charge_flux
+from potential_gradient import potential_gradient
 
 # 根据教材第 1.1 节正文编排；不包括课后习题。
 class IntegratedLesson(Scene):
@@ -172,6 +173,7 @@ class IntegratedLesson(Scene):
         slide('矢量三重积：逐分量推导', ['i、j、k、l、m 为坐标指标；重复指标从 1 到 3 求和。', 'δᵢⱼ 是克罗内克符号，εᵢⱼₖ 是列维-奇维塔符号。'], [r'[\mathbf C\times(\mathbf A\times\mathbf B)]_i=\epsilon_{ijk}C_j\epsilon_{klm}A_lB_m',r'\epsilon_{ijk}\epsilon_{klm}=\delta_{il}\delta_{jm}-\delta_{im}\delta_{jl}',r'=A_i(C_jB_j)-B_i(C_jA_j)',r'\mathbf C\times(\mathbf A\times\mathbf B)=\mathbf A(\mathbf C\cdot\mathbf B)-(\mathbf C\cdot\mathbf A)\mathbf B\quad(1.1.26)'])
         slide('标量的梯度与电位', ['Φ 是标量电位；梯度指向标量增加最快的方向。', '静电场指向电位降低的方向，负号表示方向相反。'], [r'\nabla\Phi=\hat{\mathbf x}\frac{\partial\Phi}{\partial x}+\hat{\mathbf y}\frac{\partial\Phi}{\partial y}+\hat{\mathbf z}\frac{\partial\Phi}{\partial z}\quad(1.1.27)',r'\mathbf E=-\nabla\Phi\qquad(1.1.28)'])
         slide('梯度与电场分量', ['Φ 是随位置变化的电位，单位 V；x、y、z 为位置坐标。', '∂Φ/∂x 是固定 y、z 时电位沿 x 方向的变化率。', '电场各分量是相应方向电位变化率的负值，单位 V/m。'], [r'd\Phi=\frac{\partial\Phi}{\partial x}dx+\frac{\partial\Phi}{\partial y}dy+\frac{\partial\Phi}{\partial z}dz',r'\nabla\Phi=\hat{\mathbf x}\frac{\partial\Phi}{\partial x}+\hat{\mathbf y}\frac{\partial\Phi}{\partial y}+\hat{\mathbf z}\frac{\partial\Phi}{\partial z}\quad(1.1.27)',r'\mathbf E=-\nabla\Phi\quad(1.1.28),\qquad E_x=-\frac{\partial\Phi}{\partial x},\ E_y=-\frac{\partial\Phi}{\partial y},\ E_z=-\frac{\partial\Phi}{\partial z}'])
+        potential_gradient(self)
         slide('矢量场的散度', ['Dₓ、Dᵧ、D_z 是电位移在三个方向的分量。', '微小体积各面流出通量之和除以体积，取极限得到散度。'], [r'\nabla\cdot\mathbf D=\frac{\partial D_x}{\partial x}+\frac{\partial D_y}{\partial y}+\frac{\partial D_z}{\partial z}\quad(1.1.29)'])
         def flux_figure(title, boundary=False):
             h=txt(title,30,BLUE_B).to_edge(UP)
