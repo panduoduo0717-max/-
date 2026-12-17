@@ -1,6 +1,6 @@
 # 1.1 自由空间中的麦克斯韦方程组
 
-本目录包含 1.1 节的 Manim 场景：引言、1.1.1 空间频率 k、1.1.2 矢量分析与边界条件。三个入口共用 `integrated_lesson.py` 和同目录下的 `figure_*.py`、`linked_animations.py`、`spectrum_scales.py`、`coordinate_elements.py`、`point_charge_flux.py`、`potential_gradient.py`、`radial_potential.py`、`continuity_field.py`。教材习题不包含在视频内。
+本目录包含 1.1 节的 Manim 场景：引言、1.1.1 空间频率 k、1.1.2 矢量分析与边界条件。三个入口共用 `integrated_lesson.py` 和同目录下的 `figure_*.py`、`linked_animations.py`、`spectrum_scales.py`、`coordinate_elements.py`、`point_charge_flux.py`、`potential_gradient.py`、`radial_potential.py`、`gauss_charge.py`、`continuity_field.py`。教材习题不包含在视频内。
 
 在仓库根目录安装 Manim、LaTeX、FFmpeg 及 Microsoft YaHei 字体后，分别运行：
 

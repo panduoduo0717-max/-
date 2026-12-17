@@ -14,6 +14,7 @@ from spectrum_scales import spectrum_scales
 from point_charge_flux import point_charge_flux
 from potential_gradient import potential_gradient
 from radial_potential import radial_potential
+from gauss_charge import gauss_charge
 from continuity_field import continuity_field
 
 # 根据教材第 1.1 节正文编排；不包括课后习题。
@@ -226,7 +227,8 @@ class IntegratedLesson(Scene):
         slide('电位移的法向边界条件', ['区域 1 在界面上方，区域 2 在下方，法向单位矢量由 2 指向 1。', '扁盒高度趋零；有限体电荷贡献消失，表面电荷可保留。', 'ρₛ 是表面电荷密度，单位 C/m²。'], [r'\lim_{\Delta z\to0}(D_{1z}-D_{2z})=\lim_{\Delta z\to0}\rho\Delta z\quad(1.1.33)',r'D_{1z}-D_{2z}=\rho_s\quad(1.1.34),\qquad\hat{\mathbf s}\cdot(\mathbf D_1-\mathbf D_2)=\rho_s\quad(1.1.35)'])
         slide('没有面电荷与磁荷时', ['无表面电荷时，D 的法向分量连续。', '磁场无磁荷，因此 B 的法向分量连续。'], [r'D_{1z}-D_{2z}=0\quad(1.1.36),\quad\hat{\mathbf s}\cdot(\mathbf D_1-\mathbf D_2)=0\quad(1.1.37)',r'B_{1z}-B_{2z}=0\quad(1.1.38),\quad\hat{\mathbf s}\cdot(\mathbf B_1-\mathbf B_2)=0\quad(1.1.39)'])
         divergence_theorem(self)
-        slide('散度定理与电荷', ['把体积 V 划分为微元；相邻微元的公共面通量相互抵消。', 'S 是 V 的闭合边界；只剩外表面的通量。'], [r'\iiint_V dV\,\nabla\cdot\mathbf D=\iint_S d\mathbf S\cdot\mathbf D\quad(1.1.40)',r'\iint_S d\mathbf S\cdot\mathbf D=\iiint_V\rho\,dV=q\quad(1.1.41)'])
+        slide('例 1.1.3：散度定理与电荷', ['把体积 V 划分为微元；相邻微元的公共面通量相互抵消。', 'S 是 V 的闭合边界；只剩外表面的通量。'], [r'\iiint_V dV\,\nabla\cdot\mathbf D=\iint_S d\mathbf S\cdot\mathbf D\quad(1.1.40)',r'\iint_S d\mathbf S\cdot\mathbf D=\iiint_V\rho\,dV=q\quad(1.1.41)'])
+        gauss_charge(self)
         slide('旋度：局部环流', ['旋度是矢量；沿某法向的分量等于单位面积环流的极限。', '表面矢量指向外法线，方向与环流按右手定则对应。'], [r'\nabla\times\mathbf H=(\hat{\mathbf x}\partial_x+\hat{\mathbf y}\partial_y+\hat{\mathbf z}\partial_z)\times\mathbf H\quad(1.1.42)'])
         slide('旋度的微元展开', ['ΔHₓ 表示正、负 x 面上的 H 矢量之差；其余两项同理。', '每一项都是面积乘法向量与磁场之叉积，再除以微元体积。'], [r'\Delta\mathbf H_x=\mathbf H(x_0+\Delta x/2,y_0,z_0)-\mathbf H(x_0-\Delta x/2,y_0,z_0)',r'\nabla\times\mathbf H=\lim_{\Delta V\to0}\frac{\Delta y\Delta z\,\hat{\mathbf x}\times\Delta\mathbf H_x+\Delta z\Delta x\,\hat{\mathbf y}\times\Delta\mathbf H_y+\Delta x\Delta y\,\hat{\mathbf z}\times\Delta\mathbf H_z}{\Delta V}\quad(1.1.43)'])
         slide('旋度的积分形式', ['ΔS 是包围 ΔV 的闭合表面，dS 指向外法线。', '将微元相加，内部公共面的贡献抵消，保留外表面。'], [r'\nabla\times\mathbf H=\lim_{\Delta V\to0}\frac{\iint_{\Delta S}d\mathbf S\times\mathbf H}{\Delta V}\quad(1.1.44)',r'\iiint_V dV\,\nabla\times\mathbf H=\iint_S d\mathbf S\times\mathbf H\quad(1.1.45)'])
