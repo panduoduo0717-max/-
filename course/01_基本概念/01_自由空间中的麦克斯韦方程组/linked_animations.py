@@ -11,27 +11,32 @@ def linked_faraday(scene):
         r'2\pi r E_\phi=-\pi r^2\frac{dB}{dt}\quad\Rightarrow\quad E_\phi=-\frac r2\frac{dB}{dt}'
     ]]
     center = np.array([-3.5, -.65, 0.]); radius = 1.25
-    b = ValueTracker(1.0); slope = ValueTracker(.2)
+    b = ValueTracker(1.0); slope = ValueTracker(0.0)
     ring = Circle(radius=radius, color=GREY_B).move_to(center)
     points = [(x, y) for x in [-.65, 0, .65] for y in [-.65, 0, .65] if x*x+y*y < 1]
     dots = always_redraw(lambda: VGroup(*[Dot(center + x*RIGHT + y*UP, radius=.045+.034*b.get_value(), color=BLUE_B) for x,y in points]))
     def field_arrows():
+        if abs(slope.get_value()) < 1e-9:
+            return VGroup()
         sign = -1 if slope.get_value() > 0 else 1
         return VGroup(*[Arrow(center+radius*np.array([np.cos(a),np.sin(a),0]), center+radius*np.array([np.cos(a+sign*.29),np.sin(a+sign*.29),0]), buff=0, color=YELLOW, stroke_width=4, max_tip_length_to_length_ratio=.5) for a in np.linspace(0,TAU,8,endpoint=False)])
     arrows = always_redraw(field_arrows)
     descriptions = VGroup(text('蓝点：均匀磁场垂直屏幕向外',font_size=23,color=BLUE_B), text('黄色：沿圆周的感应电场',font_size=23,color=YELLOW), text('取向外法向，正环向为逆时针',font_size=23), text('r：回路半径；Ψ：磁通；F：电动势',font_size=21)).arrange(DOWN,aligned_edge=LEFT,buff=.22).move_to([2.15,-.36,0])
     b_label = MathTex(r'B/B_*=',font_size=28).move_to([.35,-2.05,0]); bnum = DecimalNumber(1,num_decimal_places=2,font_size=28).next_to(b_label,RIGHT,buff=.12)
     bnum.add_updater(lambda m: m.set_value(b.get_value()).next_to(b_label,RIGHT,buff=.12))
-    s_label = MathTex(r'\frac{d(B/B_*)}{dt}= ',font_size=28).move_to([2.9,-2.05,0]); snum = DecimalNumber(.2,num_decimal_places=2,include_sign=True,font_size=28).next_to(s_label,RIGHT,buff=.12)
+    s_label = MathTex(r'\frac{d(B/B_*)}{dt}= ',font_size=28).move_to([2.9,-2.05,0]); snum = DecimalNumber(0,num_decimal_places=2,include_sign=True,font_size=28).next_to(s_label,RIGHT,buff=.12)
     snum.add_updater(lambda m: m.set_value(slope.get_value()).next_to(s_label,RIGHT,buff=.12))
-    footer=text('磁通增大：顺时针；磁通减小：逆时针。箭头由变化率决定',font_size=21).to_edge(DOWN)
+    footer=text('磁通增大：顺时针；减小：逆时针；不变：环向电场为零',font_size=21).to_edge(DOWN)
     scene.play(FadeIn(title), Write(forms[0]), FadeIn(ring), FadeIn(dots), FadeIn(arrows), FadeIn(descriptions), FadeIn(b_label), FadeIn(bnum), FadeIn(s_label), FadeIn(snum), FadeIn(footer))
     scene.wait(2)
     scene.play(TransformMatchingTex(forms[0], forms[1]),run_time=2); scene.wait(2)
     scene.play(TransformMatchingTex(forms[1], forms[2]),run_time=2); scene.wait(2)
+    slope.set_value(.2)
     scene.play(b.animate.set_value(1.8),run_time=4,rate_func=linear)
-    scene.wait(1); slope.set_value(-.2)
-    scene.play(b.animate.set_value(1.0),run_time=4,rate_func=linear); scene.wait(3)
+    slope.set_value(0); scene.wait(1)
+    slope.set_value(-.2)
+    scene.play(b.animate.set_value(1.0),run_time=4,rate_func=linear)
+    slope.set_value(0); scene.wait(3)
     bnum.clear_updaters(); snum.clear_updaters(); scene.play(*[FadeOut(m) for m in list(scene.mobjects)])
 
 
