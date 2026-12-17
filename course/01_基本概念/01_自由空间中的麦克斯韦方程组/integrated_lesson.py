@@ -242,13 +242,45 @@ class IntegratedLesson(Scene):
         def circuit_figure(emf):
             h=txt('例 1.1.5：变化磁通与电压表读数',30,BLUE_B).to_edge(UP)
             left=-3.2; right=.1; top=1.0; bot=-1.7
-            wires=VGroup(Line([left,top,0],[right,top,0]),Line([left,bot,0],[right,bot,0]))
+            wires=VGroup(Line([left,top,0],[right,top,0]))
+            if emf==10:
+                wires.add(Line([left,bot,0],[right,bot,0]))
+            else:
+                # 两匝串联：交叉处有跨线，不是电气连接点。
+                il,ir=left+.55,right-.55
+                crossx=(left+right)/2
+                by=bot+.25
+                wires.add(Line([left,bot,0],[crossx-.25,bot,0]),
+                          Line([crossx-.25,bot,0],[crossx+.25,by,0]),
+                          Line([crossx+.25,by,0],[ir,by,0]),
+                          Line([ir,by,0],[ir,top-.45,0]),
+                          Line([ir,top-.45,0],[il,top-.45,0]),
+                          Line([il,top-.45,0],[il,by,0]),
+                          Line([il,by,0],[crossx-.25,by,0]),
+                          Line([crossx-.25,by,0],[crossx-.08,bot+.165,0]),
+                          CubicBezier([crossx-.08,bot+.165,0],[crossx-.02,bot+.24,0],
+                                      [crossx+.12,bot+.17,0],[crossx+.08,bot+.085,0]),
+                          Line([crossx+.08,bot+.085,0],[crossx+.25,bot,0]),
+                          Line([crossx+.25,bot,0],[right,bot,0]))
             resistors=VGroup(Rectangle(width=.28,height=.7,color=YELLOW).move_to([left,-.35,0]),Rectangle(width=.28,height=.7,color=YELLOW).move_to([right,-.35,0]))
             wires.add(Line([left,top,0],[left,0,0]),Line([left,-.7,0],[left,bot,0]),Line([right,top,0],[right,0,0]),Line([right,-.7,0],[right,bot,0]))
-            dots=VGroup(*[Dot([x,y,0],radius=.035,color=BLUE_B) for x in np.linspace(left+.5,right-.5,5) for y in np.linspace(bot+.35,top-.35,4)])
-            arrows=VGroup(Arrow([left+.5,top,0],[right-.5,top,0],buff=0,color=GREEN),Arrow([right-.5,bot,0],[left+.5,bot,0],buff=0,color=GREEN))
-            legend=VGroup(txt('R₂ = 7.5 Ω',23),txt('R₁ = 2.5 Ω',23),txt('磁通变化产生感应电动势',23,BLUE_B),txt(('感应电动势 10 V：V₁ = 2.5 V，V₂ = 7.5 V，V₃ = 2.5 V' if emf==10 else '感应电动势 20 V：V₁ = 5 V，V₂ = 15 V，V₃ = 5 V'),21),txt(('图 1.1-15：电压表路径不同，读数不同' if emf==10 else '图 1.1-16：另有 V₄ = 10 V，V₅ = 20 V'),21)).arrange(DOWN,aligned_edge=LEFT,buff=.24)
-            legend.scale_to_fit_width(4.35).move_to([4.35,-.25,0])
+            # 点表示磁场指向画面外；图 1.1-16 的磁通仅位于内侧区域。
+            field_strength=ValueTracker(.035)
+            xs=np.linspace(left+.5,right-.5,5) if emf==10 else np.linspace(left+.75,right-.75,4)
+            ys=np.linspace(bot+.35,top-.35,4) if emf==10 else np.linspace(bot+.5,top-.6,3)
+            dots=always_redraw(lambda: VGroup(*[Dot([x,y,0],radius=field_strength.get_value(),color=BLUE_B) for x in xs for y in ys]))
+            arrows=VGroup(Arrow([left+.5,top,0],[right-.5,top,0],buff=0,color=GREEN))
+            if emf==20:
+                arrows.add(Arrow([right-.12,bot,0],[crossx+.4,bot,0],buff=0,color=GREEN),
+                           Arrow([crossx-.4,bot,0],[left+.12,bot,0],buff=0,color=GREEN))
+                arrows.add(Arrow([il+.35,top-.45,0],[ir-.35,top-.45,0],buff=0,color=GREEN),
+                           Arrow([ir-.12,bot+.25,0],[crossx+.35,bot+.25,0],buff=0,color=GREEN),
+                           Arrow([crossx-.35,bot+.25,0],[il+.12,bot+.25,0],buff=0,color=GREEN))
+            else:
+                arrows.add(Arrow([right-.5,bot,0],[left+.5,bot,0],buff=0,color=GREEN))
+            legend=VGroup(txt('R₂ = 7.5 Ω，R₁ = 2.5 Ω',21),txt('蓝点：向外的磁场正在增强',21,BLUE_B),txt('感应电流产生向里的磁场',21,GREEN_B),MathTex(r'|F_{em}|='+str(emf)+r'\,\mathrm{V},\quad I='+str(emf//10)+r'\,\mathrm{A}',font_size=25),txt(('V₁ = 2.5 V，V₂ = 7.5 V' if emf==10 else 'V₁ = 5 V，V₂ = 15 V'),21),txt(('V₃ = 2.5 V' if emf==10 else 'V₃ = 5 V，V₄ = 10 V，V₅ = 20 V'),21),txt(('图 1.1-15' if emf==10 else '图 1.1-16'),21)).arrange(DOWN,aligned_edge=LEFT,buff=.18)
+            if legend.width>4.55: legend.scale_to_fit_width(4.55)
+            legend.move_to([4.15,-.15,0])
             def meter(x,tag,left_side=False):
                 circle=Circle(radius=.19,color=WHITE).move_to([x,-.35,0])
                 label=MathTex(tag,font_size=20).move_to(circle)
@@ -260,23 +292,64 @@ class IntegratedLesson(Scene):
             v3=meters[2]; vx=1.45; high=top+.32; low=bot-.32
             v3[0].become(VGroup(DashedLine([left,top,0],[left,high,0]),DashedLine([left,high,0],[vx,high,0]),DashedLine([vx,high,0],[vx,-.16,0]),DashedLine([vx,-.54,0],[vx,low,0]),DashedLine([vx,low,0],[left,low,0]),DashedLine([left,low,0],[left,bot,0])))
             polarities=VGroup(*[VGroup(txt(top_sign,18).move_to([x,-.04,0]),txt(bottom_sign,18).move_to([x,-.68,0])) for x,top_sign,bottom_sign in [(-4.15,'−','+'),(.8,'+','−'),(1.45,'+','−')]])
-            self.play(FadeIn(h),Create(wires),FadeIn(resistors),FadeIn(dots),FadeIn(legend)); self.play(LaggedStart(*[GrowArrow(a) for a in arrows],lag_ratio=.4),dots.animate.scale(1.4),run_time=3)
+            self.play(FadeIn(h),Create(wires),FadeIn(resistors),FadeIn(dots),FadeIn(legend))
+            # 磁通增强与顺时针感应电流同时演示；运动点只表示电流方向。
+            points=([[left,top,0],[right,top,0],[right,bot,0],[left,bot,0],[left,top,0]] if emf==10 else
+                    [[left,top,0],[right,top,0],[right,bot,0],[crossx+.25,bot,0],
+                     [crossx-.25,bot+.25,0],[il,bot+.25,0],[il,top-.45,0],
+                     [ir,top-.45,0],[ir,bot+.25,0],[crossx+.25,bot+.25,0],
+                     [crossx-.25,bot,0],[left,bot,0],[left,top,0]])
+            circuit=VMobject().set_points_as_corners(points)
+            moving=Dot(circuit.get_start(),radius=.075,color=GREEN_B)
+            self.play(FadeIn(moving),LaggedStart(*[GrowArrow(a) for a in arrows],lag_ratio=.4))
+            self.play(field_strength.animate.set_value(.075),MoveAlongPath(moving,circuit,rate_func=linear),run_time=5)
+            self.play(FadeOut(moving))
             self.play(LaggedStart(*[FadeIn(m) for m in meters],lag_ratio=.35),FadeIn(polarities),run_time=3)
             if emf==20:
-                # 图 1.1-16 的内回路与 V4、V5 引线连接同一对底部节点。
-                il,ir=left+.55,right-.55
-                inner=VGroup(Line([il,bot+.25,0],[il,top-.45,0]),Line([il,top-.45,0],[ir,top-.45,0]),Line([ir,top-.45,0],[ir,bot+.25,0]),Line([il,bot+.25,0],[-1.65,bot+.25,0]),Line([-1.35,bot+.25,0],[ir,bot+.25,0]))
-                crossing=Arc(radius=.15,start_angle=PI,angle=-PI,color=WHITE).move_to([-1.5,bot+.25,0])
+                # V4、V5 的引线连接同一对底部节点，但绕行路径不同。
                 v4=Circle(radius=.18,color=GREEN_B).move_to([-1.5,-2.18,0])
                 v5=Circle(radius=.18,color=YELLOW).move_to([-1.5,.72,0])
                 leads4=VGroup(DashedLine([left,bot,0],[left,-2.18,0],color=GREEN_B),DashedLine([left,-2.18,0],[-1.68,-2.18,0],color=GREEN_B),DashedLine([-1.32,-2.18,0],[right,-2.18,0],color=GREEN_B),DashedLine([right,-2.18,0],[right,bot,0],color=GREEN_B))
                 leads5=VGroup(DashedLine([left,bot,0],[left+.35,bot+.35,0],color=YELLOW),DashedLine([left+.35,bot+.35,0],[left+.35,.72,0],color=YELLOW),DashedLine([left+.35,.72,0],[-1.68,.72,0],color=YELLOW),DashedLine([-1.32,.72,0],[right-.35,.72,0],color=YELLOW),DashedLine([right-.35,.72,0],[right-.35,bot+.35,0],color=YELLOW),DashedLine([right-.35,bot+.35,0],[right,bot,0],color=YELLOW))
                 labels=VGroup(MathTex(r'V_4',font_size=18).move_to(v4),MathTex(r'V_5',font_size=18).move_to(v5),txt('−',20).next_to(v4,LEFT,buff=.05),txt('+',20).next_to(v4,RIGHT,buff=.05),txt('+',20).next_to(v5,LEFT,buff=.05),txt('−',20).next_to(v5,RIGHT,buff=.05))
-                self.play(Create(inner),Create(crossing)); self.play(Create(leads4),FadeIn(v4),Create(leads5),FadeIn(v5),FadeIn(labels),run_time=3); self.wait(3)
+                self.play(Create(leads4),FadeIn(v4),Create(leads5),FadeIn(v5),FadeIn(labels),run_time=3); self.wait(3)
             self.wait(7); self.play(*[FadeOut(m) for m in list(self.mobjects)])
+        def meter_path_flux():
+            h=txt('例 1.1.5：引线路径与环路积分',30,BLUE_B).to_edge(UP)
+            left,right,top,bot=-3.4,-.45,1.,-1.35
+            vx2,vx3=-4.45,.5
+            wires=VGroup(Line([left,top,0],[right,top,0]),Line([right,top,0],[right,bot,0]),
+                         Line([right,bot,0],[left,bot,0]),Line([left,bot,0],[left,top,0]))
+            v2=VGroup(Line([left,bot,0],[vx2,bot,0]),Line([vx2,bot,0],[vx2,top,0]),Line([vx2,top,0],[left,top,0])).set_color(YELLOW)
+            v3=VGroup(Line([left,top,0],[left,top+.4,0]),Line([left,top+.4,0],[vx3,top+.4,0]),
+                      Line([vx3,top+.4,0],[vx3,bot-.4,0]),Line([vx3,bot-.4,0],[left,bot-.4,0]),Line([left,bot-.4,0],[left,bot,0])).set_color(BLUE_B)
+            nodes=VGroup(Dot([left,top,0],radius=.07),Dot([left,bot,0],radius=.07))
+            region=Polygon([left,top,0],[right,top,0],[right,bot,0],[left,bot,0],color=BLUE_B,fill_opacity=.15,stroke_opacity=0)
+            strength=ValueTracker(.035)
+            dots=always_redraw(lambda:VGroup(*[Dot([x,y,0],radius=strength.get_value(),color=BLUE_B)
+                for x in np.linspace(left+.35,right-.35,5) for y in np.linspace(bot+.3,top-.3,4)]))
+            arrows=VGroup(Arrow([vx2,-.55,0],[vx2,.55,0],buff=0,color=YELLOW),
+                          Arrow([vx3,.55,0],[vx3,-.55,0],buff=0,color=BLUE_B))
+            labels=VGroup(MathTex(r'V_2',font_size=27,color=YELLOW).next_to(arrows[0],LEFT),
+                          MathTex(r'V_3',font_size=27,color=BLUE_B).next_to(arrows[1],RIGHT))
+            explanation=VGroup(txt('黄色、蓝色路径组成顺时针环路 C',21),
+                               txt('环路法向指向画面里；外向磁通增加',21),
+                               txt('因此有向磁通 ΨC 减小',21)).arrange(DOWN,aligned_edge=LEFT,buff=.18).move_to([3.55,1.1,0])
+            eq1=MathTex(r'\oint_C\mathbf E\cdot d\mathbf l=V_2+V_3',font_size=29).move_to([3.55,-.2,0])
+            eq2=MathTex(r'=-\frac{d\Psi_C}{dt}=7.5+2.5=10\,\mathrm V',font_size=27).move_to([3.55,-1.,0])
+            note=txt('箭头是积分方向；V₂、V₃ 采用图中表头正负极性',20).to_edge(DOWN,buff=.25)
+            scene_items=[h,wires,v2,v3,nodes,region,dots,arrows,labels,explanation,eq1,eq2,note]
+            self.play(FadeIn(h),Create(wires),FadeIn(nodes),FadeIn(dots),FadeIn(note))
+            self.play(Create(v2),GrowArrow(arrows[0]),FadeIn(labels[0]))
+            self.play(Create(v3),GrowArrow(arrows[1]),FadeIn(labels[1]),FadeIn(region))
+            self.play(FadeIn(explanation),Write(eq1));self.play(strength.animate.set_value(.08),Write(eq2),run_time=4)
+            self.wait(7);self.play(*[FadeOut(m) for m in scene_items])
         slide('例 1.1.5：从感应电动势求电流', ['R₁ 和 R₂ 串联；磁通增加所产生的感应电流阻碍磁通增加。', '理想电压表不取电流；电流方向由楞次定律确定。'], [r'R_1=2.5\,\Omega,\quad R_2=7.5\,\Omega,\quad I=\frac{|F_{em}|}{R_1+R_2}',r'|F_{em}|=10\,\mathrm V:\quad I=1\,\mathrm A,\quad IR_1=2.5\,\mathrm V,\quad IR_2=7.5\,\mathrm V',r'|F_{em}|=20\,\mathrm V:\quad I=2\,\mathrm A,\quad IR_1=5\,\mathrm V,\quad IR_2=15\,\mathrm V'])
         circuit_figure(10)
         slide('例 1.1.5：电压表引线的路径', ['V₁ 和 V₃ 的引线路径与 R₁ 所围区域不含变化磁通。', 'V₂ 的引线路径与 R₂ 所围区域不含变化磁通。', 'V₂ 与 V₃ 虽接在同一对节点，其引线围成的面积包含变化磁通。'], [r'V_1=IR_1=2.5\,\mathrm V,\qquad V_2=IR_2=7.5\,\mathrm V,\qquad V_3=2.5\,\mathrm V',r'\oint_C\mathbf E\cdot d\mathbf l=-d\Psi/dt\ne0'])
+        slide('例 1.1.5：沿不同路径的积分', ['按图中的正负极性记录电压表读数；两条引线共同围住变化磁通。', '法拉第定律给出环路积分；这里感应电动势的大小为 10 V。', '因此不能只由两个连接节点判定读数；还必须给出引线路径。'], [r'V_1=V_3=IR_1=2.5\,\mathrm V',r'V_2=IR_2=7.5\,\mathrm V,\qquad V_2+V_3=10\,\mathrm V',r'\left|\oint_C\mathbf E\cdot d\mathbf l\right|=\left|\frac{d\Psi}{dt}\right|=10\,\mathrm V'])
+        meter_path_flux()
+        slide('例 1.1.5：两匝回路', ['图 1.1-16 的两匝串联，交叉处跨线而不相连。', '电流依次流过内外两匝，产生与磁通增长相反的磁场。', '引线 V₄、V₅ 连接同一对节点，但所经路径不同。'], [r'|F_{em}|=20\,\mathrm V,\qquad I=\frac{20}{2.5+7.5}=2\,\mathrm A',r'V_1=V_3=5\,\mathrm V,\quad V_2=15\,\mathrm V,\quad V_4=10\,\mathrm V,\quad V_5=20\,\mathrm V'])
         circuit_figure(20)
         boundary_strip(self)
         slide('例 1.1.6：由环路积分推导切向边界条件', ['狭长环路跨越两区域；令环路高度 δ 趋于零。', '有限的磁通变化和位移电流项趋零；界面电流项可保留。', 'n 从区域 2 指向区域 1；Jₛ 为表面电流密度。'], [r'\oint_C\mathbf E\cdot d\mathbf l=-\frac{d}{dt}\iint_S\mathbf B\cdot d\mathbf S',r'\oint_C\mathbf H\cdot d\mathbf l=\iint_S(\mathbf J+\partial_t\mathbf D)\cdot d\mathbf S',r'\hat{\mathbf n}\times(\mathbf E_1-\mathbf E_2)=0,\qquad\hat{\mathbf n}\times(\mathbf H_1-\mathbf H_2)=\mathbf J_s'])

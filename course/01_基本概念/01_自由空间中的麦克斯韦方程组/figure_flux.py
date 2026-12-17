@@ -6,19 +6,50 @@ def cn(s,size=22,color=WHITE): return Text(s,font='Microsoft YaHei',font_size=si
 
 
 def divergence_box(scene):
+    """图 1.1-10：六个面逐对贡献通量，再取体积极限。"""
     title=cn('图 1.1-10：由微元通量推导散度',30,BLUE_B).to_edge(UP)
-    center=np.array([-3.,-.55,0]); box=Rectangle(width=2.6,height=2.2,color=WHITE).move_to(center)
-    left,right=box.get_left(),box.get_right()
-    neg=Arrow(left-RIGHT*.75,left,buff=0,color=YELLOW);pos=Arrow(right,right+RIGHT*1.15,buff=0,color=BLUE_B)
-    dl=MathTex(r'D_x^-',font_size=25,color=YELLOW).next_to(neg,DOWN);dr=MathTex(r'D_x^+',font_size=25,color=BLUE_B).next_to(pos,DOWN)
-    volume=MathTex(r'\Delta V=\Delta x\Delta y\Delta z',font_size=27).move_to([-3.,-2.4,0])
-    e1=MathTex(r'\Phi_x=D_x^+\Delta y\Delta z-D_x^-\Delta y\Delta z',font_size=29).move_to([2.4,1.3,0])
-    e2=MathTex(r'\frac{\Phi_x}{\Delta V}=\frac{D_x^+-D_x^-}{\Delta x}',font_size=31).move_to([2.4,.35,0])
-    e3=MathTex(r'\nabla\!\cdot\mathbf D=\frac{\partial D_x}{\partial x}+\frac{\partial D_y}{\partial y}+\frac{\partial D_z}{\partial z}\quad(1.1.29)',font_size=28).move_to([2.35,-.65,0])
-    e4=MathTex(r'\nabla\!\cdot\mathbf D=\lim_{\Delta V\to0}\frac{\iint_{\Delta S}\mathbf D\cdot d\mathbf S}{\Delta V}\quad(1.1.31)',font_size=27).move_to([2.35,-1.65,0])
-    note=cn('Dₓ⁺、Dₓ⁻：正、负 x 面的电位移分量；外法向相反',20).to_edge(DOWN,buff=.15)
-    scene.play(FadeIn(title),Create(box),FadeIn(volume),FadeIn(note));scene.play(GrowArrow(neg),GrowArrow(pos),FadeIn(dl),FadeIn(dr));scene.play(Write(e1));scene.wait(3);scene.play(Write(e2));scene.wait(3);scene.play(Write(e3));scene.wait(3);scene.play(Write(e4));scene.wait(5)
-    scene.play(*[FadeOut(m) for m in [title,box,neg,pos,dl,dr,volume,e1,e2,e3,e4,note]])
+    origin=np.array([-3.55,-.4,0])
+    basis=[np.array([-.72,-.44,0]),np.array([1.05,0,0]),np.array([0,1.02,0])]
+    def point(x,y,z): return origin+x*basis[0]+y*basis[1]+z*basis[2]
+    corners={(x,y,z):point(x,y,z) for x in (-1,1) for y in (-1,1) for z in (-1,1)}
+    edges=VGroup(*[Line(corners[k],corners[tuple(-v if j==i else v for j,v in enumerate(k))],color=WHITE,stroke_width=2)
+                   for k in corners for i in range(3) if k[i]==-1])
+    labels=VGroup(MathTex(r'\Delta x',font_size=24).move_to(point(0,1,-1)+RIGHT*.22+DOWN*.12),
+                  MathTex(r'\Delta y',font_size=24).move_to(point(1,0,-1)+DOWN*.25),
+                  MathTex(r'\Delta z',font_size=24).move_to(point(-1,1,0)+RIGHT*.3),
+                  MathTex(r'(x_0,y_0,z_0)',font_size=24).move_to(origin+UP*.22))
+    volume=MathTex(r'\Delta V=\Delta x\Delta y\Delta z',font_size=27).move_to([-3.35,-2.65,0])
+    expressions=[
+      (r'\Phi_x=(D_x^+-D_x^-)\Delta y\Delta z',r'\frac{\Phi_x}{\Delta V}=\frac{D_x^+-D_x^-}{\Delta x}', 'x'),
+      (r'\Phi_y=(D_y^+-D_y^-)\Delta z\Delta x',r'\frac{\Phi_y}{\Delta V}=\frac{D_y^+-D_y^-}{\Delta y}', 'y'),
+      (r'\Phi_z=(D_z^+-D_z^-)\Delta x\Delta y',r'\frac{\Phi_z}{\Delta V}=\frac{D_z^+-D_z^-}{\Delta z}', 'z')]
+    note=cn('相对面外法向相反；Dᵢ⁺、Dᵢ⁻ 是两面上的场分量',20).to_edge(DOWN,buff=.14)
+    scene.play(FadeIn(title),Create(edges),FadeIn(labels),FadeIn(volume),FadeIn(note))
+    current_eq=VGroup()
+    for axis,(flux,ratio,name) in enumerate(expressions):
+        other=[i for i in range(3) if i!=axis]
+        def face(sign,color):
+            vertices=[]
+            for u,v in [(-1,-1),(1,-1),(1,1),(-1,1)]:
+                coord=[0,0,0]; coord[axis]=sign; coord[other[0]]=u; coord[other[1]]=v
+                vertices.append(point(*coord))
+            return Polygon(*vertices,color=color,fill_opacity=.28,stroke_width=2)
+        faces=VGroup(face(-1,YELLOW),face(1,BLUE_B))
+        unit=basis[axis]/np.linalg.norm(basis[axis]); negcenter=origin-basis[axis]; poscenter=origin+basis[axis]
+        arrows=VGroup(Arrow(negcenter-.65*unit,negcenter+.15*unit,buff=0,color=YELLOW,stroke_width=4),
+                      Arrow(poscenter-.12*unit,poscenter+.95*unit,buff=0,color=BLUE_B,stroke_width=4))
+        terms=VGroup(MathTex('D_'+name+'^-',font_size=24,color=YELLOW).next_to(arrows[0],DOWN,buff=.06),
+                     MathTex('D_'+name+'^+',font_size=24,color=BLUE_B).next_to(arrows[1],UP,buff=.06))
+        eq=VGroup(MathTex(flux,font_size=27),MathTex(ratio,font_size=29)).arrange(DOWN,buff=.5).move_to([2.45,.8,0])
+        if eq.width>7.0: eq.scale_to_fit_width(7.0)
+        scene.play(FadeOut(current_eq),FadeIn(faces),GrowArrow(arrows[0]),GrowArrow(arrows[1]),FadeIn(terms))
+        scene.play(Write(eq[0]));scene.wait(2);scene.play(Write(eq[1]));scene.wait(3)
+        scene.play(FadeOut(faces),FadeOut(arrows),FadeOut(terms));current_eq=eq
+    e0=MathTex(r'\nabla\!\cdot\mathbf D=\lim_{\Delta V\to0}\frac{\Phi_x+\Phi_y+\Phi_z}{\Delta V}\quad(1.1.30)',font_size=27).move_to([2.35,1.45,0])
+    e3=MathTex(r'\nabla\!\cdot\mathbf D=\frac{\partial D_x}{\partial x}+\frac{\partial D_y}{\partial y}+\frac{\partial D_z}{\partial z}\quad(1.1.29)',font_size=27).move_to([2.35,.25,0])
+    e4=MathTex(r'\nabla\!\cdot\mathbf D=\lim_{\Delta V\to0}\frac{\iint_{\Delta S}\mathbf D\cdot d\mathbf S}{\Delta V}\quad(1.1.31)',font_size=27).move_to([2.35,-.65,0])
+    scene.play(FadeOut(current_eq),Write(e0));scene.wait(3);scene.play(Write(e3));scene.wait(3);scene.play(Write(e4));scene.wait(5)
+    scene.play(*[FadeOut(m) for m in [title,edges,labels,volume,e0,e3,e4,note]])
 
 
 def boundary_pillbox(scene):
