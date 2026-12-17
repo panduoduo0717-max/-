@@ -11,6 +11,7 @@ from figure_stokes import stokes_figures
 from figure_divergence_theorem import divergence_theorem
 from coordinate_elements import coordinate_elements
 from spectrum_scales import spectrum_scales
+from point_charge_flux import point_charge_flux
 
 # 根据教材第 1.1 节正文编排；不包括课后习题。
 class IntegratedLesson(Scene):
@@ -429,8 +430,10 @@ class IntegratedLesson(Scene):
         slide('正交坐标系中的散度', ['D₁、D₂、D₃ 是 D 沿三个单位矢量的物理分量。', '把三个相反面上的通量差相加，再除以微元体积。'], [r'\nabla\cdot\mathbf D=\frac{1}{h_1h_2h_3}\left[\frac{\partial(h_2h_3D_1)}{\partial u_1}+\frac{\partial(h_3h_1D_2)}{\partial u_2}+\frac{\partial(h_1h_2D_3)}{\partial u_3}\right]'])
         slide('正交坐标系中的旋度', ['行列式的第一行给出面积方向；第二行是相应的偏导。', '第三行是乘以相应线元度量系数的磁场分量。'], [r'\nabla\times\mathbf H=\frac{1}{h_1h_2h_3}\begin{vmatrix}h_1\hat{\mathbf u}_1&h_2\hat{\mathbf u}_2&h_3\hat{\mathbf u}_3\\ \partial/\partial u_1&\partial/\partial u_2&\partial/\partial u_3\\h_1H_1&h_2H_2&h_3H_3\end{vmatrix}'])
         slide('正交坐标系中的拉普拉斯算符', ['对梯度取散度；每项先沿一个坐标方向求导。', '代入不同坐标的度量系数，就得到相应坐标中的表达式。'], [r'\nabla^2\Phi=\frac{1}{h_1h_2h_3}\sum_{i=1}^{3}\frac{\partial}{\partial u_i}\left(\frac{h_1h_2h_3}{h_i^2}\frac{\partial\Phi}{\partial u_i}\right)'])
+        slide('点电荷电场：由散度定理得到通量', ['V 是包围原点的体积，S 是它的外表面。', '先对电位移应用散度定理，再用高斯定律代入电荷密度 ρ。'], [r'\iiint_V dV\,\nabla\cdot\mathbf D=\iint_S d\mathbf S\cdot\mathbf D\quad(1.1.68)',r'\iiint_V\rho\,dV=\iint_S d\mathbf S\cdot\mathbf D\quad(1.1.69)'])
         slide('球面通量与点电荷电场的推导', ['取半径 δ 的球面；δ 是任意正数，θ 和 φ 为球坐标角度。', '球面上电场沿径向，大小为 C/δ²；面积元为 δ² sinθ dθ dφ。', '由高斯定律，封闭球面通量等于所包围的电荷 q。'], [r'q=\iint_S\mathbf D\cdot d\mathbf S=\epsilon_0 C\int_0^{2\pi}d\phi\int_0^\pi\sin\theta\,d\theta',r'q=4\pi\epsilon_0 C,\qquad C=\frac{q}{4\pi\epsilon_0}'])
-        slide('点电荷产生的静电场', ['以原点为中心取球面；球面上 D 的大小恒定且沿径向。', '对球面通量积分得到 q = 4πε₀C。'], [r'\iiint_V dV\,\nabla\cdot\mathbf D=\iint_S d\mathbf S\cdot\mathbf D\quad(1.1.68)',r'\iiint_V\rho\,dV=\iint_S d\mathbf S\cdot\mathbf D\quad(1.1.69)',r'\mathbf E=\hat{\mathbf r}\frac{q}{4\pi\epsilon_0r^2}\quad(1.1.70)'])
+        slide('点电荷产生的静电场', ['r 是距点电荷的距离；r̂ 是径向向外的单位矢量。', '将 C = q/(4πε₀) 代入 E = r̂ C/r²。'], [r'\mathbf E=\hat{\mathbf r}\frac{q}{4\pi\epsilon_0r^2}\quad(1.1.70)'])
+        point_charge_flux(self)
         linked_gauss(self)
         charge_animation()
 
