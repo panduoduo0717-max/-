@@ -37,7 +37,10 @@ def stokes_figures(scene):
     tiles=VGroup(*[Square(side_length=1.15,color=BLUE_B,fill_opacity=.08).move_to([x,y,0]) for x in [-3.725,-2.575,-1.425,-.275] for y in [-.575,.575]])
     a=Arrow([-2.63,-.40,0],[-2.63,.40,0],buff=0,color=YELLOW,stroke_width=5)
     b=Arrow([-2.52,.40,0],[-2.52,-.40,0],buff=0,color=GREEN,stroke_width=5)
-    boundary=Rectangle(width=4.6,height=2.3,color=YELLOW,stroke_width=5).move_to([-2,0,0])
+    # 边界按面元分段，弯曲时与网格外缘共享相同节点。
+    xs=np.linspace(-4.3,.3,5); ys=np.linspace(-1.15,1.15,3)
+    boundary=VGroup(*[Line([xs[i],y,0],[xs[i+1],y,0],color=YELLOW,stroke_width=5) for y in ys[[0,-1]] for i in range(4)],
+                    *[Line([x,ys[i],0],[x,ys[i+1],0],color=YELLOW,stroke_width=5) for x in xs[[0,-1]] for i in range(2)])
     explanation=text('公共边方向相反，环流相消',22).move_to([3,1.0,0])
     eq1=MathTex(r'\sum_i\oint_{C_i}\mathbf H\cdot d\mathbf l=\oint_C\mathbf H\cdot d\mathbf l',font_size=29).move_to([3,.25,0])
     eq2=MathTex(r'\iint_S(\nabla\times\mathbf H)\cdot d\mathbf S=\oint_C\mathbf H\cdot d\mathbf l\quad(1.1.56)',font_size=27).move_to([0,-2.35,0])
@@ -47,6 +50,14 @@ def stokes_figures(scene):
     scene.play(FadeIn(title),Create(tiles),FadeIn(explanation))
     scene.play(GrowArrow(a),GrowArrow(b),run_time=2); scene.wait(2)
     scene.play(FadeOut(a),FadeOut(b),Create(boundary),Write(eq1),run_time=3)
+    # 将平面网格连续弯曲；相邻面元始终共用同一条边。
+    def bend(point):
+        x,y,z=point
+        u=(x+2.0)/2.3
+        return np.array([x+0.12*y, y+0.30*(1-u*u)+0.14*np.sin(2*x), z])
+    curved_note=text('曲面弯曲后，共边仍然相消',22).move_to(explanation)
+    scene.play(tiles.animate.apply_function(bend),boundary.animate.apply_function(bend),
+               Transform(explanation,curved_note),run_time=3)
     scene.play(Write(eq2)); scene.wait(5); clear()
 
 
